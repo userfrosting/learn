@@ -17,6 +17,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\FrontMatter\FrontMatterExtension;
+use League\CommonMark\Extension\FrontMatter\FrontMatterParserInterface;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
@@ -33,8 +34,11 @@ class MarkdownService implements ServicesProviderInterface
 {
     public function register(): array
     {
+        $frontMatterExtension = new FrontMatterExtension();
+
         return [
-            ConverterInterface::class => function () {
+            FrontMatterParserInterface::class => static fn () => $frontMatterExtension->getFrontMatterParser(),
+            ConverterInterface::class         => function () {
                 $config = [
                     'heading_permalink' => [
                         'id_prefix'           => '',

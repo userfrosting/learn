@@ -22,7 +22,7 @@ services:
       CACHE_DRIVER: ${DOCKER_CACHE_DRIVER:-memcached}
       MEMCACHED_HOST: memcached
       REDIS_HOST: redis
-    command: ["sh", "-c", "php bakery clean:cache && exec php-fpm"]
+    command: ["sh", "-c", "php bakery clean:cache && php bakery docs:cache && php bakery search:index && exec php-fpm"]
     volumes:
       - ../app/.env:/app/app/.env:ro
       - app-cache:/app/app/cache

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace UserFrosting\Tests\Learn;
 
+use UserFrosting\Learn\Bakery\DocumentationCacheCommand;
 use UserFrosting\Learn\Bakery\SearchIndexCommand;
 use UserFrosting\Learn\Recipe;
 use UserFrosting\Testing\TestCase;
@@ -27,6 +28,9 @@ class RecipeTest extends TestCase
     {
         $recipe = new Recipe();
 
-        $this->assertSame([SearchIndexCommand::class], $recipe->getBakeryCommands());
+        $this->assertSame(
+            [DocumentationCacheCommand::class, SearchIndexCommand::class],
+            $recipe->getBakeryCommands()
+        );
     }
 }

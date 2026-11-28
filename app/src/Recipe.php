@@ -14,6 +14,7 @@ use UserFrosting\Event\EventListenerRecipe;
 use UserFrosting\Learn\Bakery\BakeCommandListener;
 use UserFrosting\Learn\Bakery\DebugCommandListener;
 use UserFrosting\Learn\Bakery\DebugVerboseCommandListener;
+use UserFrosting\Learn\Bakery\DocumentationCacheCommand;
 use UserFrosting\Learn\Bakery\SearchIndexCommand;
 use UserFrosting\Learn\Bakery\SetupCommandListener;
 use UserFrosting\Learn\Listeners\ResourceLocatorInitiated;
@@ -121,6 +122,7 @@ class Recipe implements
     public function getBakeryCommands(): array
     {
         return [
+            DocumentationCacheCommand::class,
             SearchIndexCommand::class,
         ];
     }

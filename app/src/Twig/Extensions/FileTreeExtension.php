@@ -14,6 +14,7 @@ namespace UserFrosting\Learn\Twig\Extensions;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
+use UserFrosting\Learn\Documentation\PageMetadata;
 use UserFrosting\Learn\Documentation\PageResource;
 
 /**
@@ -36,12 +37,12 @@ class FileTreeExtension extends AbstractExtension
     /**
      * Check if any child in the array is active (matches current page).
      *
-     * @param PageResource[] $children    Array of child pages
-     * @param PageResource   $currentPage Current page object
+     * @param array<PageMetadata|PageResource> $children    Array of child metadata
+     * @param PageMetadata|PageResource|null   $currentPage Current page object
      *
      * @return bool True if any child is active, false otherwise
      */
-    public function isChildActive(array $children, ?PageResource $currentPage): bool
+    public function isChildActive(array $children, PageMetadata|PageResource|null $currentPage): bool
     {
         if (is_null($currentPage)) {
             return false;
@@ -51,7 +52,8 @@ class FileTreeExtension extends AbstractExtension
             if ($currentPage->getSlug() === $child->getSlug()) {
                 return true;
             }
-            if (!is_null($child->getChildren()) && $child->getChildren() !== [] && $this->isChildActive($child->getChildren(), $currentPage)) {
+            $grandchildren = $child->getChildren();
+            if ($grandchildren !== null && $grandchildren !== [] && $this->isChildActive($grandchildren, $currentPage)) {
                 return true;
             }
         }

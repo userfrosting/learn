@@ -41,6 +41,30 @@ vendor/bin/phpunit   # PHPUnit tests
 vendor/bin/phpstan   # Static analysis
 ```
 
+## Documentation Cache & Search Index
+
+Documentation page and navigation caching is disabled by default in development, so Markdown edits appear on the next request. Production enables this cache and uses the configured cache driver. The search index is cached separately; rebuild it after changing documentation so search results reflect the latest content.
+
+Run Bakery commands directly in a local setup:
+
+```bash
+php bakery docs:cache                    # Warm page and navigation caches for all versions
+php bakery docs:cache --doc-version=6.0  # Warm one version
+
+php bakery search:index                  # Build the search index for all versions
+php bakery search:index --doc-version=6.0
+php bakery search:index --clear          # Clear and rebuild all version indexes
+```
+
+In Docker, run the same commands through the app container:
+
+```bash
+docker compose exec app php bakery docs:cache
+docker compose exec app php bakery search:index
+```
+
+`docs:cache` requires Learn's documentation cache to be enabled. Docker production startup clears stale cache, warms documentation pages and navigation, then builds the search index automatically.
+
 ## Contributing Documentation
 
 Documentation pages live in `app/pages/{version}/` as Markdown files (e.g. `app/pages/6.0/01.quick-start/docs.md`). Folder numeric prefixes control sidebar ordering.

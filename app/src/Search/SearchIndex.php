@@ -142,7 +142,8 @@ class SearchIndex
         /** @var list<IndexedPage> */
         $indexed = [];
 
-        foreach ($pages as $page) {
+        foreach ($pages as $metadata) {
+            $page = $this->repository->getPage($metadata->getSlug(), $version->id);
             $indexed[] = $this->indexPage($page);
         }
 
