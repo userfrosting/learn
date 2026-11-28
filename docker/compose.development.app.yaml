@@ -17,6 +17,7 @@ services:
         required: false
     environment:
       CACHE_DRIVER: ${DOCKER_CACHE_DRIVER:-file}
+      VITE_PORT: ${DOCKER_VITE_PORT:-5173}
       MEMCACHED_HOST: memcached
       REDIS_HOST: redis
     volumes:

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
-// Get vite port from env, default to 3000
+// Get Vite port from env, default to 5173
 const vitePort = parseInt(process.env.VITE_PORT || '5173', 10)
 
 // https://vitejs.dev/config/
