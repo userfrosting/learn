@@ -181,9 +181,12 @@ class DocumentationControllerTest extends TestCase
 
         $imagePath = __DIR__ . '/../pages/6.0/images/unreadable.jpg';
         file_put_contents($imagePath, 'data');
-        chmod($imagePath, 0000);
 
         try {
+            if (!chmod($imagePath, 0000) || is_readable($imagePath)) {
+                $this->markTestSkipped('The filesystem does not enforce unreadable file permissions.');
+            }
+
             $request = $this->createRequest('GET', '/6.0/images/unreadable.jpg');
             $response = $this->handleRequest($request);
             $this->assertResponseStatus(404, $response);
