@@ -1,135 +1,117 @@
 ---
 title: Docker
-description: Docker is a containerization platform that helps maintain consistent behavior across different development and production environments.
+description: Use Docker Compose to run UserFrosting in a local development environment.
 ---
 
-If you don't already have a local development environment set up, this page will guide you through installing UserFrosting using Docker.
+Docker is the recommended way to create a local UserFrosting development environment. It provides PHP, the web server, the database, and frontend tooling in containers, so you only need Docker and access to a **command line** on your computer.
 
-Docker provides a great starting point for building a UserFrosting application using PHP, NGINX, and MySQL without requiring prior Docker experience. All the necessary tools will be available through Docker. The only tool required on your computer, besides Docker, is access to the **command line**.
-
-If you're familiar with PHP development, or already have PHP installed locally, you may instead want to consider setting up [natively](/installation/environment/native).
+This page covers the development environment. For production deployment, see the [Going Live chapter](/going-live). If you prefer to install the tools on your computer, follow the [native installation guide](/installation/environment/native).
 
 ## Command Line Interface
 
-The [command line interface](/installation/requirements/essential-tools-for-php#the-command-line-cli) will be required to perform most tasks in this guide. It's usage depends on your OS :
+The [command line interface](/installation/requirements/essential-tools-for-php#the-command-line-cli) is required to perform most tasks in this guide. Its usage depends on your operating system:
 
-#### MacOS
-If you're using MacOS, the **Terminal** is already installed on your computer. You'll find the app in `/System/Applications/Utilities/Terminal`.
+#### macOS
+
+If you're using macOS, the **Terminal** app is already installed on your computer. You'll find it in `/System/Applications/Utilities/Terminal`.
 
 #### Linux
-Every Linux distro uses the command line. On Ubuntu for example, you can find a launcher for the terminal by clicking on the Activities item at the top left of the screen, then typing the first few letters of "terminal", "command", "prompt" or "shell".
+
+Every Linux distribution includes a command line. On Ubuntu, for example, open the Activities menu and search for "terminal" or "shell".
 
 #### Windows
-The easiest way to setup a local dev environnement on Windows is through *Windows Subsystem for Linux* (WSL2). This is basically running Linux inside Windows. Best of both worlds! This also means most installation instructions for Windows you'll find on the internet won't work, as we're not technically *on* Windows, **we're on Ubuntu**. We'll instead use the Ubuntu installation instructions!
 
-See this guide for more detail on this process : [Set up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment). The gist of it is :
+The easiest way to set up a local development environment on Windows is through *Windows Subsystem for Linux* (WSL2). This runs Linux inside Windows, so use the Ubuntu terminal for the commands in this guide.
+
+See Microsoft's guide to [setting up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment). In short:
 
 1. Open *Windows Terminal*, which can be found in the [Microsoft Store](https://apps.microsoft.com/detail/9N0DX20HK701?hl=en-us&gl=US).
-2. Open the terminal and install WSL2 distro : `wsl --install`.
-3. During installation, enter a unix user with a password. Remember this password, you'll need it later!
-4. Restart Windows Terminal and open a new ***Ubuntu*** terminal. Each subsequent CLI usage on Windows will be from this Ubuntu terminal.
+2. Install a WSL2 distribution with `wsl --install`.
+3. During installation, create a Unix user and password.
+4. Restart Windows Terminal and open an **Ubuntu** terminal.
 
-When using Windows and WSL2, keep in mind your project files will be stored inside the Linux file system. For example, your project files will be in the Linux file system root directory (`\\wsl$\<DistroName>\home\<UserName>\Project`), not the Windows file system root directory (`C:\Users\<UserName>\Project or /mnt/c/Users/<UserName>/Project$`). See [Microsoft guide on file storage](https://learn.microsoft.com/en-us/windows/wsl/setup/environment#file-storage) for more information.
+When using WSL2, keep your project files in the Linux filesystem rather than under `/mnt/c`. See Microsoft's guide to [file storage in WSL](https://learn.microsoft.com/en-us/windows/wsl/setup/environment#file-storage).
 
 ## Install Docker
-First, you'll need to install Docker. Just follow the installation instructions from the Docker website:
-- [Mac](https://docs.docker.com/desktop/install/mac-install/)
+
+### Prerequisites
+
+Install Docker Desktop or Docker Engine with Docker Compose **v2.20 or higher**:
+
+- [macOS](https://docs.docker.com/desktop/install/mac-install/)
 - [Windows (via WSL2)](https://docs.docker.com/desktop/install/windows-install/)
 - [Linux](https://docs.docker.com/desktop/install/linux-install/)
 
-## Get UserFrosting
-
-For the next part, you'll need to use the command line. We'll use Composer (through a Docker image) to create an empty project, with the latest version of the UserFrosting skeleton, into a new `UserFrosting` subdirectory:
-
+Check that Compose is available:
 
 ```bash
-docker run --rm -it -v "$(pwd):/app" composer create-project userfrosting/userfrosting UserFrosting "^6.0" --no-scripts --no-install --ignore-platform-reqs
+docker compose version
+```
+
+### Get UserFrosting
+
+Use Composer in a temporary container to create a project with the 6.1 Skeleton in a new `UserFrosting` directory:
+
+```bash
+docker run --rm -it -v "$(pwd):/app" composer create-project userfrosting/userfrosting UserFrosting "^6.1" --no-scripts --no-install --ignore-platform-reqs
 ```
 
 > [!TIP]
-> Note the `UserFrosting` in the command. This means Composer will create a new `UserFrosting/` subdirectory inside the current location. You may change `UserFrosting` to anything you like.
+> `UserFrosting` at the end of the command is the new subdirectory name. You can change it to whatever you like.
 
-## Build Containers & Setup UserFrosting
+### Configure and Start the Development Environment
 
-Now it's simply a matter of navigating to the directory containing the source code you just downloaded, building the containers, starting them, then installing UserFrosting.
+Change to the project directory:
 
-1. Navigate to the directory:
+```bash
+cd UserFrosting
+```
 
-   ```bash
-   cd UserFrosting
-   ```
+Create the two environment files. The root `.env` configures Docker Compose, while `app/.env` configures UserFrosting:
 
-   > [!TIP]
-   > If you customized `UserFrosting` in the previous command, don't forget to change it in the command above.
+```bash
+cp docker/.env.example .env
+cp app/.env.docker app/.env
+```
 
-2. Build each of the Docker Containers (this might take a while):
+Set the Docker user and group IDs in the root `.env` so files created in bind mounts and the shared frontend dependency volume remain accessible to your host account:
 
-   ```bash
-   docker compose build --no-cache
-   ```
+```bash
+echo "DOCKER_UID=$(id -u)"
+echo "DOCKER_GID=$(id -g)"
+```
 
-3. Copy the `.env` template
-   ```bash
-   cp app/.env.docker app/.env
-   ```
+Copy the two displayed lines into `.env`. If project files or runtime directories are already owned by another user, fix their ownership before starting the containers.
 
-4. Start each Docker Container:
+### Build and Start Containers, then Configure the Application
 
-   ```bash
-   docker compose up -d
-   ```
+Build and start the development containers:
 
-5. Set some directory permissions (you may have to enter your root password):
+```bash
+docker compose up -d --build
+```
 
-   ```bash
-   sudo touch app/logs/userfrosting.log
-   sudo chown -R $USER: .
-   sudo chmod 777 app/{logs,cache,sessions}
-   ```
+Install the Composer dependencies:
 
-6. Install PHP dependencies:
+```bash
+docker compose exec app composer update
+```
 
-   ```bash
-   docker compose exec app composer install
-   ```
+Then run Bakery's setup command. It configures the application, runs migrations, and prompts you to create the initial administrator account:
 
-7. Install UserFrosting (database configuration and migrations, creation of admin user, etc.). You'll need to provide info to create the admin user:
+```bash
+docker compose exec app php bakery bake
+```
 
-   ```bash
-   docker compose exec app php bakery bake
-   ```
-
-Now visit [http://localhost:8080](http://localhost:8080) to see your UserFrosting homepage!
-
-You should see the default UserFrosting pages and be able to log in with the newly created admin account.
+Access [http://localhost:8080](http://localhost:8080) in your browser. You should see the default UserFrosting pages and be able to log in with the newly created admin account. If you see the default front page pictured below, your UserFrosting application is set up and running in the Docker environment. **Congratulations!**
 
 ![Basic front page of a UserFrosting installation](/images/front-page.png)
 
-To stop the containers, run:
+## Using the Docker Environment
 
-```bash
-docker compose stop
-```
+### Start/stop containers
 
-## Mailpit
-
-UserFrosting's default `compose.yaml` file contains a service entry for [Mailpit](https://github.com/axllent/mailpit). Mailpit intercepts emails sent by your application during local development and provides a convenient web interface so that you can preview your email messages in your browser.
-
-While UserFrosting is running, you may access the Mailpit web interface at: [http://localhost:8025](http://localhost:8025).
-
-## Working with UserFrosting
-
-Every Bakery command needs to be wrapped in Docker Compose syntax, since you need to run these commands in the containers, not your computer.
-
-For example:
-
-```bash
-docker compose exec app php bakery ...
-```
-
-## Working with the Containers
-
-If you need to stop the UserFrosting Docker containers, change to your UserFrosting directory and run:
+To stop the UserFrosting Docker containers, change to your UserFrosting directory and run:
 
 ```bash
 docker compose stop
@@ -141,40 +123,201 @@ To start the containers again, change to your UserFrosting directory and run:
 docker compose up -d
 ```
 
-If you need to purge your Docker containers (this will not delete any source files or sprinkles, but will empty the database), run:
+If you need to rebuild the containers without starting them, run:
+
+```bash
+docker compose build
+```
+
+### Running Bakery commands
+
+Prefix all Bakery commands with `docker compose` so they run in the containers rather than on your computer. For example:
+
+```bash
+docker compose exec app php bakery list
+```
+
+### Updating frontend dependencies
+
+The `app` and `vue-frontend` containers share a Docker-managed `node_modules` volume, separate from your host's `node_modules`. The Vue frontend waits for the dependencies to be installed by Bakery before starting Vite. On a fresh setup, `docker compose exec app php bakery bake` installs the locked dependencies as part of setup.
+
+To install dependencies from the current lockfile, run:
+
+```bash
+docker compose exec app php bakery assets:install
+```
+
+To update dependencies and the lockfile, run:
+
+```bash
+docker compose exec app php bakery assets:update
+```
+
+After changing dependencies, restart the Vue dev server to ensure it reloads them:
+
+```bash
+docker compose restart vue-frontend
+```
+
+> [!NOTE]
+> Vue Hot Module Replacement (HMR) is enabled and will automatically reload the frontend when changes are detected in the source files. You don't need to restart the Vue dev server manually when editing source files.
+
+### Using Mailpit
+
+Mailpit is used to capture outgoing emails from the application. You can access the Mailpit web interface at [http://localhost:8025](http://localhost:8025) to view and manage emails sent by UserFrosting.
+
+### Running tests
+
+To run tests in the app container with the testing environment:
+
+```bash
+docker compose exec app vendor/bin/phpunit
+```
+
+PHPUnit uses SQLite in memory by default. See [Advanced configuration](#advanced-configuration) to test against MySQL, MariaDB, or PostgreSQL.
+
+### Advanced configuration
+
+The default stack starts MySQL, Mailpit, the PHP app, nginx, and the Vue frontend. The optional project-root `.env` can enable additional services. Start by copying the example environment file to the project root:
+
+```bash
+cp docker/.env.example .env
+```
+
+After changing `.env`, apply the settings with `docker compose up -d`. An existing container does not receive changed environment variables until Compose recreates it. When disabling profiles, stop the old services explicitly or use `docker compose down --remove-orphans` before restarting. Avoid removing volumes unless you intend to delete data.
+
+### Selecting the PHP version
+
+Set `DOCKER_PHP_VERSION` in the project-root `.env` to `8.3`, `8.4`, or `8.5`. It defaults to `8.5` and applies to both development and production images. Rebuild the app image after changing the value:
+
+```txt
+DOCKER_PHP_VERSION=8.4
+```
+
+```bash
+docker compose up -d --build app
+```
+
+### Docker structure
+
+The root [`compose.yaml`](../compose.yaml) defines the core services and includes the individual service files in the `docker/` directory:
+
+| Service                                    | Purpose                                      | Default           |
+| ------------------------------------------ | -------------------------------------------- | ----------------- |
+| `app`                                      | PHP application and Bakery commands          | Started           |
+| `nginx`                                    | Web server for the application               | Started           |
+| `vue-frontend`                             | Vite development server                      | Started           |
+| `mysql`                                    | Application database                         | Started           |
+| `mailpit`                                  | Captures outgoing email                      | Started           |
+| `mariadb`, `pgsql`                         | Alternative application databases            | Optional profiles |
+| `mysql-test`, `mariadb-test`, `pgsql-test` | Isolated, ephemeral test databases           | Optional profiles |
+| `memcached`, `redis`                       | Cache services for development and debugging | Optional profiles |
+
+### Container Names
+
+`COMPOSE_PROJECT_NAME` can be set to customize the names of containers, images, networks, and volumes.
+
+### Service Profiles
+
+Set `COMPOSE_PROFILES` to a comma-separated list of the following profiles:
+
+- `mariadb`
+- `pgsql`
+- `mysql-test`
+- `mariadb-test`
+- `pgsql-test`
+- `memcached`
+- `redis`
+
+Multiple profiles can be enabled together. Profiles start services; they do **not** change the app's database or cache configuration. The appropriate variable in the `.env` file must be set to select which service the app uses as defined below.
+
+### Application databases
+
+MySQL is always started, even if another provider is selected. To use MariaDB or PostgreSQL instead, enable its profile and select it for the app. For example, set these values in the root `.env`:
+
+```txt
+COMPOSE_PROFILES=pgsql
+DOCKER_DB_CONNECTION=pgsql
+```
+
+For MariaDB use `mariadb` in both settings. Set `DOCKER_DB_CONNECTION=mysql` (or delete the variable) to return to the default. More than one provider may be running at the same time.
+
+MySQL, MariaDB, and PostgreSQL use separate persistent volumes. Run `docker compose exec app php bakery bake` when setting up a new application database.
+
+`DOCKER_DB_NAME`, `DOCKER_DB_USER`, and `DOCKER_DB_PASSWORD` configure the app database and are shared by all three providers. `DOCKER_DB_ROOT_PASSWORD` sets the MySQL and MariaDB administrator password. Default values will be used if these variables are not set. The database images apply these initialization settings only to an empty data directory. Changing credentials or database names in `.env` does not update an existing volume; update the database itself or deliberately provision a new volume after backing up its data.
+
+The database ports are exposed on the host machine, allowing external connections if needed. These can be customized in the `.env` file. Check `docker/.env.example` for the default ports.
+
+### Provider-backed test databases
+
+By default, PHPUnit's tests use in-memory SQLite and require no specific service to run. For a server-backed test (e.g., MySQL, MariaDB, or PostgreSQL), enable the matching test profile and select the provider separately.
+
+For example, to run tests with MySQL:
+
+```txt
+COMPOSE_PROFILES=mysql-test
+DOCKER_DB_TEST_CONNECTION=mysql
+```
+
+For MariaDB:
+
+```txt
+COMPOSE_PROFILES=mariadb-test
+DOCKER_DB_TEST_CONNECTION=mariadb
+```
+
+For PostgreSQL:
+
+```txt
+COMPOSE_PROFILES=pgsql-test
+DOCKER_DB_TEST_CONNECTION=pgsql
+```
+
+> [!NOTE]
+> The application and test database providers may differ.
+
+As with the application database, the test database credentials can be customized with the optional `DOCKER_DB_TEST_NAME`, `DOCKER_DB_TEST_USER`, and `DOCKER_DB_TEST_PASSWORD` variables.
+
+> [!WARNING]
+> Server-backed tests may reset the configured test database. Never point them at an application database, and do not run concurrent suites against the same test database. Test data is stored in memory and is lost when its container stops or is recreated. These services are for testing, not persistent application data.
+
+### Selecting the cache provider
+
+Memcached and Redis are optional, independent services. Enable the service profile **and** set `DOCKER_CACHE_DRIVER` to use it from the app. For example:
+
+```txt
+COMPOSE_PROFILES=memcached
+DOCKER_CACHE_DRIVER=memcached
+```
+
+Or:
+
+```txt
+COMPOSE_PROFILES=redis
+DOCKER_CACHE_DRIVER=redis
+```
+
+Both cache services may be started for debugging without selecting either as the cache driver. If available, PHPUnit will use them. These tests write to and flush Memcached and Redis, which may affect existing cache data.
+
+The app connects to `memcached` or `redis` over the backend network automatically. Redis also publishes port `6379` on the host; Memcached has no host port. Cache data is not intended as durable storage and may be lost when the container stops. The testing configuration uses the array cache regardless of the application cache driver.
+
+### Reset the database and containers
+
+To remove the containers while keeping the database and frontend dependency volumes, run:
 
 ```bash
 docker compose down --remove-orphans
 ```
 
-And then start the installation process again.
+To also delete the persisted database and frontend dependency volumes and start with a clean slate, add `--volumes`:
 
-## Advanced configuration
-
-At the heart of everything is the `compose.yaml` file. If you're experienced with Docker and Docker Compose, this is where you can customize your Docker experience. For example, you can customize the port each service runs on. Since the file is located in *your sprinkle* (your app), it's possible to save this file in your repository.
-
-The `compose.yaml` file also contains the MySQL database and Mail environment variables. Since these variables are defined globally inside the container, they don't need to be redefined inside the `.env` file.
+```bash
+docker compose down --remove-orphans --volumes
+```
 
 > [!WARNING]
-> If you have **multiple** instances of UserFrosting on your computer, **they will share the same configuration by default**. This means:
-> 1. You can't run multiple Docker instances of UserFrosting *simultaneously* with the default configuration, as ports will conflict.
-> 2. Both instances will share the same database.
->
-> If you wish to run multiple instances of UserFrosting on the same computer with Docker, you must edit the `compose.yaml` for each instance and change the ports and database volumes/database names.
-
-> [!NOTE]
-> An "*address already in use*" error can be thrown if a port defined in `compose.yaml` is already used on your system. For example, if Mailpit is installed locally and running on the default port, you'll get an "address already in use" error when running Docker. This can be solved by changing the port in `compose.yaml`.
+> This permanently removes the Compose project's application database volumes and frontend dependency volume. Test database data is ephemeral and disappears when its container stops. Volumes from other projects and the legacy MySQL volume may remain. Source files and sprinkles are not deleted.
 
 ## Production Environment
 
-**This setup is not (yet) meant for production!**
-
-You may be tempted to use this configuration in production, but it has not been security-hardened. For example:
-
-- The database is exposed on port 8503 so you can access MySQL using your favorite client at `localhost:8503`. However, the way Docker exposes ports bypasses common firewalls like `ufw`. This should not be exposed in production.
-- Database credentials are hard-coded, which is not secure.
-- File permissions may be more permissive than necessary.
-- HTTPS is not implemented.
-- This setup has not been thoroughly tested as a production system.
-
-If you're experienced with Docker in a production environment, don't hesitate to reach out and contribute to this documentation.
+This setup is for local development, not production deployment. For production-specific configuration and deployment steps, see the [Going Live chapter](/going-live).

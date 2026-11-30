@@ -28,6 +28,9 @@ For help with a specific command:
 php bakery help <command>
 ```
 
+> [!NOTE]
+> Remember, when using Docker, you should prefix Bakery commands with `docker compose exec app`.
+
 ## Essential Commands
 
 ### Starting the Development Server
@@ -46,6 +49,9 @@ php bakery serve --port=8000
 
 > [!WARNING]
 > The built-in server is for **development only**. Never use it in production. See the [Going Live](/going-live/) chapter for production deployment options.
+
+> [!NOTE]
+> This is not required when using Docker.
 
 ### Initial Setup
 
@@ -92,7 +98,7 @@ php bakery migrate:status
 When you make configuration changes or template updates, clear the cache:
 
 ```bash
-php bakery clear-cache
+php bakery clean:cache
 ```
 
 ### Debugging Information

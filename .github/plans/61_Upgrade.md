@@ -41,10 +41,10 @@ The 6.1 page tree was copied from 6.0, so update only `app/pages/6.1/`. Do not e
 
 **Research and content**
 
-- Set the supported minimum to PHP 8.3, and explain the PHP versions supported by the 6.1 Skeleton. Make PHP 8.5 the recommended version. Its Docker image defaults to PHP 8.5; verify the selectable versions against the Docker README before describing them as recommendations.
-- Make Docker the first/recommended setup route while preserving native installation as an alternative.
+- Set the supported minimum to PHP 8.3, and explain the PHP versions supported by the 6.1 Skeleton. Make PHP 8.5 the recommended version. Docker image defaults to PHP 8.5.
+- Review the Docker Setup sub-chapter based on : https://github.com/userfrosting/monorepo/blob/6.1/packages/skeleton/docker/README.md. Update Docker setup instructions for `docker/.env.example`, `app/.env.docker`, Compose startup, the initial Bakery setup, and host UID/GID mapping. Keep the development-install instructions separate from the production deployment guide in Step 4.
+- Make Docker the first/recommended setup route while preserving native installation as an alternative, especially in the chapter introduction links.
 - Replace `^6.0` project-creation examples with the appropriate 6.1 constraint. Verify the 6.1 Composer and npm commands, required Node version, and `docker compose` minimum version.
-- Update Docker setup instructions for `docker/.env.example`, `app/.env.docker`, Compose startup, the initial Bakery setup, and host UID/GID mapping. Keep the development-install instructions separate from the production deployment guide in Step 4.
 
 ### 3. Add the Activity subchapter under Chapter 10: Users
 

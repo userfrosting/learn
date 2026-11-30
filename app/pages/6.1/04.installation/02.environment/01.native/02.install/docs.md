@@ -10,7 +10,7 @@ Now that your local development environment is setup and ready to go, it's final
 Use Composer to create an empty project with the latest version of UserFrosting skeleton into a new `UserFrosting` folder:
 
 ```bash
-composer create-project userfrosting/userfrosting UserFrosting "^6.0"
+composer create-project userfrosting/userfrosting UserFrosting "^6.1"
 ```
 
 > [!TIP]
