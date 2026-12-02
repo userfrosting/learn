@@ -106,16 +106,22 @@ This table contains [user permissions](/users/access-control#Definingpermissions
 
 ### `activities`
 
-This table serves as the default storage method for [user activity logs](/users/activity-logging).
+This table stores activity records created by the [activity recorder](/users/activities).
 
-| Column        | Type           | Description                                                                                       |
-| ------------- | -------------- | ------------------------------------------------------------------------------------------------- |
-| `id`          | `string`       | The unique identifier for the record.                                                             |
-| `user_id`     | unsigned `int` | The `user_id` of the user who completed this activity.                                            |
-| `ip_address`  | `string(45)`   | The IP address of the user when they completed this activity.                                     |
-| `type`        | `string(255)`  | An identifier used to track the [type](/users/activity-logging#Defaultactivitytypes) of activity. |
-| `occurred_at` | `timestamp`    | The time when the activity was completed.                                                         |
-| `description` | `text`         | A description of the activity.                                                                    |
+| Column         | Type                      | Description                                                                       |
+|----------------|---------------------------|-----------------------------------------------------------------------------------|
+| `id`           | `string`                  | The unique identifier for the record.                                             |
+| `user_id`      | unsigned `int` (nullable) | The actor's user ID, or `null` for system activities.                             |
+| `ip_address`   | `string(45)`              | The IP address of the user when they completed this activity.                     |
+| `type`         | `string(255)`             | The activity type value. See [Recording Activities](/users/activities/recording). |
+| `context_type` | `string` (nullable)       | The related context model's morph type.                                           |
+| `context_id`   | unsigned `int` (nullable) | The related context model's ID.                                                   |
+| `subject_type` | `string` (nullable)       | The model's morph type for the object the activity acted on.                      |
+| `subject_id`   | unsigned `int` (nullable) | The ID of the object the activity acted on.                                       |
+| `metadata`     | `json` (nullable)         | Translation placeholders used to compose the activity description.                |
+| `properties`   | `json` (nullable)         | Changed subject values, stored as old/new pairs when requested.                   |
+| `occurred_at`  | `timestamp`               | The time when the activity was completed.                                         |
+| `description`  | `text`                    | Deprecated legacy description; new records use translated activity types.         |
 
 ### `groups`
 

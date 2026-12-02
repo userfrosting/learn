@@ -90,7 +90,7 @@ The Skeleton's English and French locale messages moved from PHP arrays to YAML.
 - Configure a stable `CSRF_SECRET` environment variable in each environment. Use `php bakery setup:csrf-secret` to initialize it securely.
 - If registration CAPTCHA is part of your application, enable `site.registration.captcha` explicitly.
 - Replace uses of `clear-cache` in scripts with `clean:cache`; the old command remains a deprecated alias.
-- Review custom code that creates activity records. Check out the updated activity documentation for the new APIs.
+- Review custom code that creates activity records. Check out the [updated activity documentation](/users/activities) for the new APIs.
 - Search custom code for imports or configuration of `AlertStream`, `CacheAlertStream`, or `SessionAlertStream`. These framework classes were removed in 6.1, so the 6.0 deprecated compatibility path no longer applies.
 
 ## 4. Run migrations and verify
