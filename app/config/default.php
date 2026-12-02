@@ -40,7 +40,7 @@ return [
         'cache' => [
             'enabled' => false,
             'key'     => 'learn.%1$s.%2$s',
-            'ttl'     => 86400,
+            'ttl'     => 2592000, // 30 days * 86400 seconds/day = 2592000
         ],
         'github' => [
             'url'    => 'https://github.com/userfrosting/learn',
