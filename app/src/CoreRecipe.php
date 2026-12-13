@@ -58,6 +58,7 @@ use UserFrosting\Sprinkle\Core\Core;
 use UserFrosting\Sprinkle\Core\Csrf\CsrfGuard;
 use UserFrosting\Sprinkle\Core\Error\ExceptionHandlerMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\FilePermissionMiddleware;
+use UserFrosting\Sprinkle\Core\Middlewares\FramingProtectionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\ServerRequestMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\SessionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\URIMiddleware;
@@ -211,9 +212,9 @@ class CoreRecipe extends Core implements
             ServerRequestMiddleware::class,
             // CsrfGuard::class,
             SessionMiddleware::class,
-            URIMiddleware::class,
             FilePermissionMiddleware::class,
             ExceptionHandlerMiddleware::class,
+            FramingProtectionMiddleware::class,
         ];
     }
 
