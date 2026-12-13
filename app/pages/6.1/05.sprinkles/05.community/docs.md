@@ -42,8 +42,8 @@ use Owlfancy\Sprinkle\Owlery; //don't forget to include the sprinkle's namespace
 If the sprinkle includes frontend assets like JavaScript, TypeScript, or Vue components, you will need to add it to the "dependencies" in your `package.json`:
 ```json
  "dependencies": {
-        "@userfrosting/sprinkle-admin": "^6.0",
-        "@userfrosting/theme-pink-cupcake": "^6.0",
+        "@userfrosting/sprinkle-admin": "^6.1",
+        "@userfrosting/theme-pink-cupcake": "^6.1",
         "sprinkle-owlery":"github:owlfancy/sprinkle-owlery"
     },
 ```

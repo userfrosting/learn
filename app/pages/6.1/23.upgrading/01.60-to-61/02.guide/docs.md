@@ -65,7 +65,7 @@ Update the UserFrosting frontend packages in `package.json` to the constraints i
 ...
 
 - "vite": "^8.0.16",
-+ "vite": "^8.3.3",
++ "vite": "^8.3.4",
 ```
 
 Refresh the lockfile and build:

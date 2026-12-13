@@ -43,21 +43,21 @@ Original **composer.json**
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
         "ext-gd": "*",
-        "userfrosting/framework": "^6.0",
-        "userfrosting/sprinkle-core": "^6.0",
-        "userfrosting/sprinkle-account": "^6.0",
-        "userfrosting/sprinkle-admin": "^6.0"
+        "userfrosting/framework": "^6.1",
+        "userfrosting/sprinkle-core": "^6.1",
+        "userfrosting/sprinkle-account": "^6.1",
+        "userfrosting/sprinkle-admin": "^6.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
-        "phpstan/phpstan": "^1.1",
-        "phpstan/phpstan-deprecation-rules": "^1.0",
-        "phpstan/phpstan-mockery": "^1.0",
-        "phpstan/phpstan-phpunit": "^1.0",
-        "phpstan/phpstan-strict-rules": "^1.0",
-        "phpunit/phpunit": "^9.5",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-mockery": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^10.5",
         "mockery/mockery": "^1.2",
         "league/factory-muffin": "^3.0",
         "league/factory-muffin-faker": "^2.0"
@@ -96,21 +96,21 @@ Modified **composer.json**
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
         "ext-gd": "*",
-        "userfrosting/framework": "^6.0",
-        "userfrosting/sprinkle-core": "^6.0",
-        "userfrosting/sprinkle-account": "^6.0",
-        "userfrosting/sprinkle-admin": "^6.0"
+        "userfrosting/framework": "^6.1",
+        "userfrosting/sprinkle-core": "^6.1",
+        "userfrosting/sprinkle-account": "^6.1",
+        "userfrosting/sprinkle-admin": "^6.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
-        "phpstan/phpstan": "^1.1",
-        "phpstan/phpstan-deprecation-rules": "^1.0",
-        "phpstan/phpstan-mockery": "^1.0",
-        "phpstan/phpstan-phpunit": "^1.0",
-        "phpstan/phpstan-strict-rules": "^1.0",
-        "phpunit/phpunit": "^9.5",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-mockery": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^10.5",
         "mockery/mockery": "^1.2",
         "league/factory-muffin": "^3.0",
         "league/factory-muffin-faker": "^2.0"

@@ -1,6 +1,7 @@
 ---
 title: Validation
 description: Client- and server-side validation are unified into one convenient interface using UserFrosting's Fortress package and a common set of rules defined in a JSON schema file.
+obsolete: true
 ---
 
 The number one security rule in web development is: **never trust client input!**
@@ -121,10 +122,6 @@ return $this->view->render($response, 'pages/contact.html.twig', [
 ```
 
 If your page includes the `pages/partials/page.js.twig` partial template, then the validation rules will become available via the Javascript variable `page.validators.contact`.
-
-> [!TIP]
-> For an example of how this all fits together, see the `UserFrosting\Theme\AdminLTE\Controller\RegisterPageAction` controller, and the template `pages/register.html.twig` from the AdminLTE sprinkle. At the bottom of the template you will see the include for `pages/partials/page.js.twig`.
-> If you visit the page `/account/register` and use "View Source", you can see how the validation rules have been injected into the page. See [exporting variables](/javascript-vue/exporting-variables#page-specific-variables) for more details on exporting server-side variables to Javascript variables on a page.
 
 ### Server-side Validation
 

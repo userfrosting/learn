@@ -110,4 +110,4 @@ This recipe only covers the basics of setting up a new page. From here, you migh
 
 - [Extending the user model](/recipes/extending-the-user-model)
 - Setting up an AJAX data source with a [custom Sprunje](/database/data-sprunjing)
-- Creating a [form, table, or other client-side component](/client-side-code) in a dashboard page
+- Creating a [form, table, or other client-side component](/javascript-vue) in a dashboard page

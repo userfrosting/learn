@@ -82,7 +82,7 @@ Runs the Vue TypeScript compiler to catch type errors before runtime. The `--noE
 
 **`npm run lint`** - Runs ESLint and automatically fixes issues
 ```json
-"lint": "eslint . --fix"
+"lint": "eslint app/assets/ --fix"
 ```
 
 [ESLint](https://eslint.org/) analyzes your code for problems and enforces style guidelines. The `--fix` flag automatically corrects many issues.
