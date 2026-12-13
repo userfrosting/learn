@@ -61,7 +61,6 @@ use UserFrosting\Sprinkle\Core\Middlewares\FilePermissionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\FramingProtectionMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\ServerRequestMiddleware;
 use UserFrosting\Sprinkle\Core\Middlewares\SessionMiddleware;
-use UserFrosting\Sprinkle\Core\Middlewares\URIMiddleware;
 use UserFrosting\Sprinkle\Core\Routes\ApiRoutes;
 use UserFrosting\Sprinkle\Core\Routes\ContentRoutes;
 use UserFrosting\Sprinkle\Core\ServicesProvider\CacheService;
