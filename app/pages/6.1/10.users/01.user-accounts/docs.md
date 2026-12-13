@@ -161,21 +161,9 @@ their account email address with an avatar of their choice. UserFrosting will au
 
 Built-in avatar uploading is not yet implemented.
 
-## Activity logging
+## Activity history
 
-User activities are automatically logged via the `UserFrosting\Sprinkle\Account\Log\UserActivityLogger` service. By default, they are logged to the `activities` table.
-
-Many of UserFrosting's built-in routes already log activities like sign-in/sign-out, registration, account settings updates, and administrative activities for you. For example, the "update profile" event is logged via:
-
-```php
-// Inject UserActivityLogger into $logger property.
-$this->logger->info("User {$currentUser->user_name} updated their profile settings.", [
-    'type'    => 'update_profile_settings',
-    'user_id' => $currentUser->id,
-]);
-```
-
-Every logged event includes the user's id, IP address, timestamp, an event type (e.g., `update_profile_settings`), and a description of the event. You may add additional logging directly in your controllers, or you can attach them to Laravel [model events](https://laravel.com/docs/10.x/eloquent#events) so that they occur automatically when the model is created/saved/updated/deleted.
+UserFrosting records built-in account events such as registration, sign-in and sign-out, verification, password reset, and profile updates in the `activities` table. To record activity for your own features, inject `ActivityRecorderInterface` and follow the [activity recording guide](/users/activities/recording).
 
 ## Account administration
 

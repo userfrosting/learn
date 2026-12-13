@@ -18,7 +18,7 @@ While PHPUnit handles backend testing, UserFrosting uses **Vitest** for testing 
 
 ## Configuration
 
-Vitest is configured in your [vite.config.ts](vite.config.ts). Here's a typical setup:
+Vitest is configured in your `vite.config.ts`. Here's a typical setup:
 
 ```ts
 /// <reference types="vitest" />

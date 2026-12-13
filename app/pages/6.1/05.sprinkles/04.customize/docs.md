@@ -3,7 +3,7 @@ title: Customizing Your Sprinkle
 description: This guide walks you though the process of setting up your application by implementing a new sprinkle.
 ---
 
-This guide assumes that you've already completed the [installation guide](/installation) and successfully managed to get UserFrosting working in your [local development environment](/background/develop-locally-serve-globally) using the [Skeleton](/structure/introduction#the-app-skeleton-your-project-s-template). If not, please do that now - feel free to [ask for help](/troubleshooting/getting-help) if you're running into trouble!
+This guide assumes that you've already completed the [installation guide](/installation) and successfully managed to get UserFrosting working in your [local development environment](/background/develop-locally-serve-globally) using the [Skeleton](/structure/introduction#the-app-skeleton-your-projects-template). If not, please do that now - feel free to [ask for help](/troubleshooting/getting-help) if you're running into trouble!
 
 ## Custom Namespace and Name
 
@@ -43,21 +43,21 @@ Original **composer.json**
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
         "ext-gd": "*",
-        "userfrosting/framework": "^6.0",
-        "userfrosting/sprinkle-core": "^6.0",
-        "userfrosting/sprinkle-account": "^6.0",
-        "userfrosting/sprinkle-admin": "^6.0"
+        "userfrosting/framework": "^6.1",
+        "userfrosting/sprinkle-core": "^6.1",
+        "userfrosting/sprinkle-account": "^6.1",
+        "userfrosting/sprinkle-admin": "^6.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
-        "phpstan/phpstan": "^1.1",
-        "phpstan/phpstan-deprecation-rules": "^1.0",
-        "phpstan/phpstan-mockery": "^1.0",
-        "phpstan/phpstan-phpunit": "^1.0",
-        "phpstan/phpstan-strict-rules": "^1.0",
-        "phpunit/phpunit": "^9.5",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-mockery": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^10.5",
         "mockery/mockery": "^1.2",
         "league/factory-muffin": "^3.0",
         "league/factory-muffin-faker": "^2.0"
@@ -96,21 +96,21 @@ Modified **composer.json**
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.3",
         "ext-gd": "*",
-        "userfrosting/framework": "^6.0",
-        "userfrosting/sprinkle-core": "^6.0",
-        "userfrosting/sprinkle-account": "^6.0",
-        "userfrosting/sprinkle-admin": "^6.0"
+        "userfrosting/framework": "^6.1",
+        "userfrosting/sprinkle-core": "^6.1",
+        "userfrosting/sprinkle-account": "^6.1",
+        "userfrosting/sprinkle-admin": "^6.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
-        "phpstan/phpstan": "^1.1",
-        "phpstan/phpstan-deprecation-rules": "^1.0",
-        "phpstan/phpstan-mockery": "^1.0",
-        "phpstan/phpstan-phpunit": "^1.0",
-        "phpstan/phpstan-strict-rules": "^1.0",
-        "phpunit/phpunit": "^9.5",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-mockery": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^10.5",
         "mockery/mockery": "^1.2",
         "league/factory-muffin": "^3.0",
         "league/factory-muffin-faker": "^2.0"

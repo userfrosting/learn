@@ -9,8 +9,9 @@ obsolete: true
 >
 > Please see:
 > - [Using Assets in Templates](/assets-vite/using-assets) for how to include assets with Vite
-> - [Bakery Commands](/assets-vite/bakery-commands) for build commands
-> - [Migration Guide](/assets-vite/advanced/migration) to migrate from Webpack Encore
+> - [Bakery Commands](/cli/commands) for build commands
+> - [Build Workflow](/assets-vite/build-workflow) for the current asset workflow
+> - [Migration Guide](/upgrading/51-to-60/guide#step-5-migrate-asset-files)
 
 When a user loads a page of your website in their browser, it includes a number of `<link ...>`, `<img ...>`, `<script ...>` and other tags that tell their browser how to fetch these additional resources from the server. Since the client must issue a separate request to retrieve an asset after loading a page, we need a way to generate asset URLs in our templates. To automatically build a url for a single asset in a Twig template, you may use the `asset()` helper. This helper takes a file path to an asset, and generates an appropriate absolute url:
 

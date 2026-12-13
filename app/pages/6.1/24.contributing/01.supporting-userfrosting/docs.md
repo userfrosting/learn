@@ -66,7 +66,7 @@ Documentation lives in the [learn repository](https://github.com/userfrosting/le
 
 1. Fork the repository
 2. Edit Markdown files in `app/pages/{version}/`
-3. Follow the [documentation style guide](#documentation-style)
+3. Follow the [documentation style guide](#contributing-to-documentation)
 4. Test locally by running the documentation site
 5. Submit a pull request
 

@@ -43,7 +43,7 @@ composer install
 If you get errors related to the `php-zip` package, install it for your PHP version:
 
 ```bash
-sudo apt-get install zip unzip php8.1-zip  # Or php8.2-zip, php8.3-zip, etc.
+sudo apt-get install zip unzip php8.5-zip  # Or php8.3-zip or php8.4-zip
 sudo systemctl restart nginx
 ```
 
@@ -80,15 +80,15 @@ server_name owlfancy.com;
 
 Again, `<repo name>` should be replaced with your project repo name, and `owlfancy.com` should be changed to your site's planned domain or subdomain.
 
-Next, we'll tell nginx to run our application with PHP-FPM. Find the lines that say "For FPM" and ensure you're using PHP 8.1 or higher:
+Next, we'll tell nginx to run our application with PHP-FPM. Find the lines that say "For FPM" and ensure you're using PHP 8.3 or higher:
 
 ```
-# For FPM (PHP 8.1+)
-fastcgi_pass unix:/run/php/php8.1-fpm.sock;
+# For FPM (PHP 8.3+)
+fastcgi_pass unix:/run/php/php8.5-fpm.sock;
 ```
 
 > [!NOTE]
-> The exact socket path may vary depending on your PHP version (e.g., `php8.2-fpm.sock` or `php8.3-fpm.sock`). Check your installed PHP version with `php -v`.
+> The exact socket path depends on your installed PHP version (for example, `php8.3-fpm.sock`, `php8.4-fpm.sock`, or `php8.5-fpm.sock`). Check your installed PHP version with `php -v`.
 
 Save your changes. We can now use `scp` to copy this file from your local machine to nginx's configuration directory on the remote repository. Since we disabled remote root login, and only the root user can write to `/etc/nginx/sites-available` by default, we'll first copy to our home directory on the remote server, and then use `sudo` on the remote server to move it into nginx's directory.
 
@@ -128,7 +128,7 @@ sudo setfacl -d -m g::rwx /var/www/<repo name>/app/cache
 We can use Bakery again to compile our asset bundles for production, and copy all assets from our Sprinkles to the `public/` directory so they may be served more efficiently by the webserver:
 
 ```bash
-$ php bakery webpack -p
+$ php bakery assets:build --production
 ```
 
 If everything worked out successfully, you should now be able to access the `http` version of your live site in your browser! The next step is to [install an SSL certificate](/going-live/vps-production-environment/ssl).

@@ -172,9 +172,6 @@ Creates an instance of `Hasher`, which handles password hashing and validation. 
 
 Provides the current site locale settings. The Account Sprinkle overrides the Core implementation to provide user-specific locale preferences.
 
-### `UserFrosting\Sprinkle\Account\Log\UserActivityLoggerInterface`
+### `UserFrosting\Sprinkle\Account\Log\ActivityRecorderInterface`
 
-Sets up a Monolog `Logger` object which logs user activities to the `activities` database table using `UserActivityDatabaseHandler`. This makes it easy to track user actions throughout your application. Inject via the `UserActivityLoggerInterface`
-### `UserFrosting\Sprinkle\Account\Log\UserActivityLogger`
-
-Sets up a Monolog `Logger` object, which uses `UserFrosting\Sprinkle\Account\Log\UserActivityDatabaseHandler` and `UserFrosting\Sprinkle\Account\Log\UserActivityProcessor` to allow logging of user activities to the `activities` database table. Monolog makes it easy to swap to other storage solutions such as Redis or Elastic Search.
+Records structured activity events in the `activities` database table. The Account Sprinkle binds this interface to `ActivityRecorder` through its `LoggersService`, so it can be injected into controllers and other services. Use `record()` with a registered activity type and optional actor, context, subject, and metadata. See [Recording Activities](/users/activities/recording).

@@ -10,7 +10,7 @@ The best place to look for community sprinkles is on [GitHub](https://github.com
 
 ## Loading a community sprinkle
 ### Sprinkle recipe
-Once you've found a sprinkle you'd like to use in your own project, the first step is to `require` it in [your `composer.json`](/sprinkles/customize#composer-json), along with the core UserFrosting sprinkles.
+Once you've found a sprinkle you'd like to use in your own project, the first step is to `require` it in [your `composer.json`](/sprinkles/customize#composerjson), along with the core UserFrosting sprinkles.
 ```json
     "require": {
         [...]
@@ -42,8 +42,8 @@ use Owlfancy\Sprinkle\Owlery; //don't forget to include the sprinkle's namespace
 If the sprinkle includes frontend assets like JavaScript, TypeScript, or Vue components, you will need to add it to the "dependencies" in your `package.json`:
 ```json
  "dependencies": {
-        "@userfrosting/sprinkle-admin": "^6.0",
-        "@userfrosting/theme-pink-cupcake": "^6.0",
+        "@userfrosting/sprinkle-admin": "^6.1",
+        "@userfrosting/theme-pink-cupcake": "^6.1",
         "sprinkle-owlery":"github:owlfancy/sprinkle-owlery"
     },
 ```

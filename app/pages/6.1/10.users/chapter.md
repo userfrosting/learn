@@ -13,4 +13,4 @@ Building user management from scratch is complex—you need authentication, secu
 
 UserFrosting handles all this for you with a **complete built-in user management system**: user accounts, authentication, registration, password reset, email verification, and role-based access control (RBAC). Focus on your app's unique features while relying on UserFrosting's battle-tested foundation.
 
-This chapter covers [user and admin account features](/users/user-accounts) and UserFrosting's powerful [role-based access control system](/users/access-control) for defining who can do what.
+This chapter covers [user and admin account features](/users/user-accounts), UserFrosting's powerful [role-based access control system](/users/access-control), and how to [record and display activity history](/users/activities).

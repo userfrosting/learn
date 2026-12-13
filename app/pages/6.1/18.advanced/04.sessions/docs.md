@@ -19,7 +19,7 @@ UserFrosting uses this stored `user_id` to retrieve the current user's complete 
 
 ## The session service
 
-_Users_ may not have direct access to their session, but _your server-side code_ can access the current user's session via the [`session` service](/dependency-injection/default-services#session).
+_Users_ may not have direct access to their session, but _your server-side code_ can access the current user's session via the [`session` service](/dependency-injection/default-services).
 
 > [!WARNING]
 > It is preferred to use the `session` service over PHP's `$_SESSION` superglobal.

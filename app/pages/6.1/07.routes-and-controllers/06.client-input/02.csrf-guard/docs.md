@@ -9,17 +9,13 @@ By exploiting the default behavior of certain types of HTML tags, the malicious 
 
 ## Protecting Against CSRF Attacks
 
-The simplest way to reliably defend against CSRF attacks is by using a cryptographically secure [secret token](https://www.owasp.org/index.php/CSRF_Prevention_Cheat_Sheet#Synchronizer_.28CSRF.29_Tokens) in any part of your client-side application that is capable of performing state-changing operations on the user's account (typically forms and Javascript widgets that can submit POST, PUT, or DELETE requests).
+The simplest way to reliably defend against CSRF attacks is to require a cryptographically secure token in any part of your client-side application that can perform state-changing operations on the user's account (typically forms and JavaScript widgets that submit POST, PUT, PATCH, or DELETE requests).
 
-The idea is that when your server receives one of these requests, it must contain the secret token issued earlier. Requests made through a legitimate portion of your application will have the secret token embedded in them, while forgeries will not - and cannot - because they do not have the ability to *retrieve* data from the user's session.
-
-## CSRF Guard
-
-UserFrosting uses the [Slim CSRF Guard](https://github.com/slimphp/Slim-Csrf) middleware to automatically generate new CSRF tokens and check for them at the beginning of POST, PUT, DELETE and PATCH requests. The tokens consist of a name-value pair. All that is necessary from the developer point of view is to inject the CSRF tokens into any point in the application where a user could make one of these types of requests.
+The idea is that when your server receives one of these requests, it must contain the secure token issued earlier. Requests made through a legitimate portion of your application will have the secret token embedded in them, while forgeries will not.
 
 ### Injecting the Tokens Into Forms
 
-The easiest way to add the CSRF tokens to a form is by including the partial Twig template `pages/partials/csrf.html.twig`. Simply add this after the opening `<form>` tag:
+The easiest way to add the CSRF tokens to an HTML form is by including the partial Twig template `pages/partials/csrf.html.twig`. Simply add this after the opening `<form>` tag:
 
 ```twig
 <form id="sign-in" role="form" action="{{ urlFor('login') }}" method="post">
@@ -33,27 +29,24 @@ This will automatically add the hidden input fields `csrf_name` and `csrf_value`
 
 ### Injecting the tokens into AJAX requests
 
-Not all requests that require CSRF protection originate from HTML forms. To inject the tokens into AJAX requests, you may access them via the global `site` Javascript variable.
+Not all requests that require CSRF protection originate from HTML forms. For Vue and Axios requests, call the Core Sprinkle's `useCsrf` composable inside your component setup. It adds the current token pair to Axios headers and can fetch a token from `/api/csrf` when needed:
 
-```js
-var url = site.uri.public + '/api/users/u/bob';
+```ts
+import axios from 'axios'
+import { useCsrf } from '@userfrosting/sprinkle-core/composables'
 
-var data = {
-    // Put whatever data you are submitting here
-};
+const { fetchCsrfToken } = useCsrf()
 
-data[site.csrf.keys.name] = site.csrf.name;
-data[site.csrf.keys.value] = site.csrf.value;
-
-$.ajax({
-    type: 'PUT',
-    url: url,
-    data: data
-});
+async function updateUser() {
+    await fetchCsrfToken()
+    await axios.put('/api/users/u/bob', { display_name: 'Bob' })
+}
 ```
 
-> [!NOTE]
-> The Javascript `site` variable is declared in the `pages/partials/config.js.twig` template.
+> [!TIP]
+> UserFrosting's Core Sprinkle injects the CSRF tokens into Axios headers automatically in every request. You do not actually need to call `useCsrf` unless you want to explicitly fetch a new token from `/api/csrf`.
+
+For other clients, submit both token fields in the request body or send them as headers. The middleware accepts either form.
 
 ### Blacklisting routes
 
@@ -79,5 +72,3 @@ To bypass CSRF protection, you can map regular expressions to arrays of HTTP met
 > Please note we require that you explicitly add the leading `/` to your blacklisted routes, to be consistent with the way the route definitions themselves are declared.
 
 Any requests whose URL matches one of these regular expressions, and whose method matches one of the mapped methods, will be automatically exempted from loading the CSRF middleware. This means that the CSRF token will not be retrieved (for `GET` requests) or checked (for `POST`, `PUT`, `DELETE`, and `PATCH` requests).
-
-Requests for [raw assets](/assets-vite/using-assets) are automatically exempted from CSRF protection in the `config` [service](/dependency-injection/default-services#userfrosting-config-config).

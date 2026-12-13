@@ -12,6 +12,8 @@ namespace UserFrosting\Tests\Learn\Documentation;
 
 use UserFrosting\Config\Config;
 use UserFrosting\Learn\Documentation\DocumentationRepository;
+use UserFrosting\Learn\Documentation\PageFactory;
+use UserFrosting\Learn\Documentation\PageMetadata;
 use UserFrosting\Learn\Documentation\PageNotFoundException;
 use UserFrosting\Learn\PagesManager;
 use UserFrosting\Learn\Recipe;
@@ -32,7 +34,7 @@ class DocumentationRepositoryTest extends TestCase
 
         // Load test config to force the default version
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.versions.latest', '6.0');
         $config->set('learn.versions.available', [
             '6.0' => '6.0 Beta',
@@ -41,7 +43,7 @@ class DocumentationRepositoryTest extends TestCase
 
         // Use the test pages directory
         /** @var ResourceLocatorInterface $locator */
-        $locator = $this->ci->get(ResourceLocatorInterface::class);
+        $locator = $this->getService(ResourceLocatorInterface::class);
         $locator->removeStream('pages');
         $locator->addStream(new ResourceStream('pages', shared: true, readonly: true, path: __DIR__ . '/../pages'));
 
@@ -51,7 +53,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetTree(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
         $files = $pagesManager->getTree();
 
         // Assert tree structure contains 3 top level files
@@ -60,40 +62,49 @@ class DocumentationRepositoryTest extends TestCase
             'first',
             'second',
             'third'
-        ], array_values(array_map(fn ($p) => $p->getSlug(), (array) $files)));
-        $this->assertSame(['', '', ''], array_values(array_map(fn ($p) => $p->getParentSlug(), (array) $files)));
+        ], array_values(array_map(fn ($p) => $p->getSlug(), $files)));
+        $this->assertSame(['', '', ''], array_values(array_map(fn ($p) => $p->getParentSlug(), $files)));
 
         // Assert children count of each top-level file
-        $this->assertCount(0, $files[0]->getChildren());
-        $this->assertCount(2, $files[1]->getChildren());
-        $this->assertCount(2, $files[2]->getChildren());
+        foreach ($files as $index => $file) {
+            $children = $file->getChildren();
+            $this->assertCount($index === 0 ? 0 : 2, $children);
+        }
 
         // Check children of "second"
         // It has two children: "second/child1" and "second/child2", that don't
         // have children of their own
         $secondChildren = $files[1]->getChildren();
         $this->assertCount(2, $secondChildren);
-        $this->assertCount(0, $secondChildren[0]->getChildren());
-        $this->assertCount(0, $secondChildren[1]->getChildren());
-        $this->assertSame('second/alpha', $secondChildren[0]->getSlug());
-        $this->assertSame('second/beta', $secondChildren[1]->getSlug());
+        $this->assertSame(['second/alpha', 'second/beta'], array_map(fn ($p) => $p->getSlug(), $secondChildren));
+        foreach ($secondChildren as $child) {
+            $children = $child->getChildren();
+            $this->assertCount(0, $children);
+        }
 
         // Check children of "third"
         // It has two children: "third/foo" and "third/bar". foo has two children
         // of its own: "third/foo/grandchild1" and "third/foo/grandchild2"
         $thirdChildren = $files[2]->getChildren();
         $this->assertCount(2, $thirdChildren);
-        $this->assertSame('third/foo', $thirdChildren[0]->getSlug());
-        $this->assertSame('third/bar', $thirdChildren[1]->getSlug());
-        $this->assertCount(2, $thirdChildren[0]->getChildren());
-        $this->assertCount(0, $thirdChildren[1]->getChildren());
-        $this->assertSame('third/foo/grandchild1', $thirdChildren[0]->getChildren()[0]->getSlug());
-        $this->assertSame('third/foo/grandchild2', $thirdChildren[0]->getChildren()[1]->getSlug());
+        $this->assertSame(['third/foo', 'third/bar'], array_map(fn ($p) => $p->getSlug(), $thirdChildren));
+        foreach ($thirdChildren as $child) {
+            $children = $child->getChildren();
+
+            if ($child->getSlug() === 'third/foo') {
+                $this->assertSame(
+                    ['third/foo/grandchild1', 'third/foo/grandchild2'],
+                    array_map(fn ($p) => $p->getSlug(), $children)
+                );
+            } else {
+                $this->assertCount(0, $children);
+            }
+        }
     }
 
     public function testGetPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test getting various pages by slug
         $page = $pagesManager->getPage('first');
@@ -112,7 +123,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetPageForNotFound(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test getting a non-existing page
         $this->expectException(PageNotFoundException::class);
@@ -122,7 +133,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetPageForNotFoundAndHomePage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test getting a non-existing page
         $this->expectException(PageNotFoundException::class);
@@ -132,7 +143,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetAlternateVersions(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
         $page = $pagesManager->getPage('first');
 
         // Test getting alternate versions for a page that exists in multiple versions
@@ -146,7 +157,7 @@ class DocumentationRepositoryTest extends TestCase
     /** Use the real file to test the getTemplate */
     public function testGetTemplate(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Uses the file name 'docs'
         $page = $pagesManager->getPage('first');
@@ -163,7 +174,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetBreadcrumbsForPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test breadcrumbs for a top-level page
         $page = $pagesManager->getPage('first');
@@ -191,27 +202,25 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetVersionedImage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test successful image retrieval
         $resource = $pagesManager->getVersionedImage('6.0', 'test.jpg');
-        $this->assertNotNull($resource);
         $this->assertSame('test.jpg', $resource->getBasename());
     }
 
     public function testGetVersionedImageWithEmptyVersion(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test with empty version string (should use latest)
         $resource = $pagesManager->getVersionedImage('', 'test.jpg');
-        $this->assertNotNull($resource);
         $this->assertSame('test.jpg', $resource->getBasename());
     }
 
     public function testGetVersionedImageNotFound(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         $this->expectException(PageNotFoundException::class);
         $this->expectExceptionMessage('Image not found: nonexistent.png (version: 6.0)');
@@ -220,7 +229,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testCacheKeyGeneration(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Use reflection to test protected method
         $reflection = new \ReflectionClass($pagesManager);
@@ -235,7 +244,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testCacheTtlConfiguration(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Use reflection to test protected method
         $reflection = new \ReflectionClass($pagesManager);
@@ -246,12 +255,104 @@ class DocumentationRepositoryTest extends TestCase
         $this->assertGreaterThan(0, $ttl);
     }
 
+    public function testMetadataIsRefreshedWhenDocumentationCacheIsDisabled(): void
+    {
+        /** @var Config $config */
+        $config = $this->getService(Config::class);
+        $config->set('learn.cache.enabled', false);
+
+        $path = __DIR__ . '/../pages/6.0/01.first/docs.md';
+        $original = file_get_contents($path);
+        $this->assertNotFalse($original);
+
+        try {
+            $pagesManager = $this->getService(DocumentationRepository::class);
+            $this->assertSame('First page', $pagesManager->getTree('6.0')[0]->getTitle());
+
+            file_put_contents($path, str_replace('title: First page', 'title: Updated first page', $original));
+
+            $pagesManager->resetRequestMetadata();
+            $this->assertSame('Updated first page', $pagesManager->getTree('6.0')[0]->getTitle());
+        } finally {
+            file_put_contents($path, $original);
+        }
+    }
+
+    public function testTreeAndPageRequestOnlyConvertTheRequestedMarkdown(): void
+    {
+        /** @var Config $config */
+        $config = $this->getService(Config::class);
+        $config->set('learn.cache.enabled', false);
+
+        /** @var PageFactory $realFactory */
+        $realFactory = $this->getService(PageFactory::class);
+        $factory = $this->getMockBuilder(PageFactory::class)
+            ->setConstructorArgs([
+                $this->getService(\League\CommonMark\ConverterInterface::class),
+                $this->getService(\League\CommonMark\Extension\FrontMatter\FrontMatterParserInterface::class),
+                $this->getService(\UserFrosting\Sprinkle\Core\Util\RouteParserInterface::class),
+                $config,
+            ])
+            ->onlyMethods(['convertResource'])
+            ->getMock();
+        $factory->expects($this->once())
+            ->method('convertResource')
+            ->willReturnCallback(fn ($resource) => $realFactory->convertResource($resource));
+
+        /** @var DocumentationRepository $pagesManager */
+        $pagesManager = $this->getService(DocumentationRepository::class);
+        $reflection = new \ReflectionClass($pagesManager);
+        $reflection->getProperty('pageFactory')->setValue($pagesManager, $factory);
+
+        $pagesManager->getTree('6.0');
+        $page = $pagesManager->getPage('first', '6.0');
+
+        $this->assertSame('First page', $page->getTitle());
+    }
+
+    public function testCacheWarmupPopulatesEveryPage(): void
+    {
+        /** @var Config $config */
+        $config = $this->getService(Config::class);
+        $config->set('learn.cache.enabled', true);
+
+        $pagesManager = $this->getService(DocumentationRepository::class);
+        $plan = $pagesManager->getCacheWarmupPlan('6.0');
+        $warmed = 0;
+        $count = $pagesManager->warmCacheVersion('6.0', static function () use (&$warmed): void {
+            $warmed++;
+        });
+
+        $this->assertSame($plan['6.0'], $count);
+        $this->assertSame($count, $warmed);
+        $this->assertSame('First page', $pagesManager->getPage('first', '6.0')->getTitle());
+    }
+
+    public function testRenderedPageCacheStoresSerializableMarkdownData(): void
+    {
+        /** @var Config $config */
+        $config = $this->getService(Config::class);
+        $config->set('learn.cache.enabled', true);
+
+        $pagesManager = $this->getService(DocumentationRepository::class);
+        $pagesManager->getPage('first', '6.0');
+
+        /** @var \Illuminate\Cache\Repository $cache */
+        $cache = $this->getService(\Illuminate\Cache\Repository::class);
+        $payload = $cache->get('learn.rendered-page.6.0.first');
+
+        $this->assertIsArray($payload);
+        $this->assertIsString($payload['content']);
+        $this->assertIsArray($payload['frontMatter']);
+        $this->assertArrayNotHasKey('resource', $payload);
+    }
+
     public function testCacheBypassesWhenDisabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', false);
 
         $mockCache = $this->getMockBuilder(\Illuminate\Cache\Repository::class)
@@ -273,10 +374,10 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testCacheUsedWhenEnabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', true);
 
         $mockCache = $this->getMockBuilder(\Illuminate\Cache\Repository::class)
@@ -300,22 +401,21 @@ class DocumentationRepositoryTest extends TestCase
     public function testGetTreeWithEmptyPages(): void
     {
         /** @var ResourceLocatorInterface $locator */
-        $locator = $this->ci->get(ResourceLocatorInterface::class);
+        $locator = $this->getService(ResourceLocatorInterface::class);
 
         // Remove the test pages stream and add an empty one
         $locator->removeStream('pages');
         $locator->addStream(new ResourceStream('pages', shared: true, readonly: true, path: __DIR__ . '/empty-pages'));
 
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
         $files = $pagesManager->getTree();
 
-        $this->assertIsArray($files);
         $this->assertCount(0, $files);
     }
 
     public function testGetPageWithSpecificVersion(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test getting page with explicit version
         $page = $pagesManager->getPage('second', '6.0');
@@ -330,26 +430,24 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetAlternateVersionsWithPath(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test alternate versions for a specific path
         $alternates = $pagesManager->getAlternateVersions('first');
 
-        $this->assertIsArray($alternates);
         $this->assertCount(2, $alternates);
         $this->assertArrayHasKey('6.0 Beta', $alternates);
         $this->assertArrayHasKey('5.0', $alternates);
 
         // Verify URLs are generated for each version
         foreach ($alternates as $url) {
-            $this->assertIsString($url);
             $this->assertNotEmpty($url);
         }
     }
 
     public function testGetTreeSorting(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
         $files = $pagesManager->getTree();
 
         // Verify the files are sorted correctly (first, second, third)
@@ -366,38 +464,19 @@ class DocumentationRepositoryTest extends TestCase
         $this->assertSame($expectedChildOrder, $childSlugs);
     }
 
-    public function testGetPagesChildren(): void
+    public function testMetadataTreeUsesLightweightPages(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
+        $tree = $pagesManager->getTree('6.0');
 
-        // Use reflection to test protected method
-        $reflection = new \ReflectionClass($pagesManager);
-        $method = $reflection->getMethod('getPagesChildren');
-
-        // Get all pages first
-        $getPages = $reflection->getMethod('getPages');
-
-        /** @var \UserFrosting\Learn\Documentation\VersionValidator $versionValidator */
-        $versionValidator = $this->ci->get(\UserFrosting\Learn\Documentation\VersionValidator::class);
-        $version = $versionValidator->getVersion('6.0');
-
-        $allPages = $getPages->invoke($pagesManager, $version);
-
-        // Test getting children for empty parent (top-level pages)
-        $topLevel = $method->invoke($pagesManager, $allPages, '');
-        $this->assertCount(3, $topLevel);
-
-        // Test getting children for specific parent
-        $secondChildren = $method->invoke($pagesManager, $allPages, 'second');
-        $this->assertCount(2, $secondChildren);
-
-        $thirdChildren = $method->invoke($pagesManager, $allPages, 'third');
-        $this->assertCount(2, $thirdChildren);
+        $this->assertContainsOnlyInstancesOf(PageMetadata::class, $tree);
+        $this->assertCount(2, $tree[1]->getChildren());
+        $this->assertSame('second/alpha', $tree[1]->getChildren()[0]->getSlug());
     }
 
     public function testGetNextPageForPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test navigation from first page
         $page = $pagesManager->getPage('first');
@@ -426,7 +505,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetNextPageForLastPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // The last page in the tree should return null
         $page = $pagesManager->getPage('third/bar');
@@ -436,7 +515,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetPreviousPageForPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test navigation from second page back to first
         $page = $pagesManager->getPage('second');
@@ -465,7 +544,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetPreviousPageForFirstPage(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // The first page in the tree should return null
         $page = $pagesManager->getPage('first');
@@ -475,7 +554,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetFlattenedTree(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Use reflection to test protected method
         $reflection = new \ReflectionClass($pagesManager);
@@ -511,10 +590,10 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testBreadcrumbsCacheUsedWhenEnabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', true);
 
         // Get the page before injecting the mock, so getPage() doesn't pollute the count
@@ -525,8 +604,7 @@ class DocumentationRepositoryTest extends TestCase
             ->onlyMethods(['remember'])
             ->getMock();
 
-        // 'first' is a top-level page with no parents, so the callback only calls
-        // remember() once (for 'breadcrumbs') without any additional ancestor lookups.
+        // The request-local metadata index is reused while caching breadcrumbs.
         $mockCache->expects($this->once())
             ->method('remember')
             ->willReturnCallback(fn ($key, $ttl, $callback) => $callback());
@@ -542,10 +620,10 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testFlattenedTreeCacheUsedWhenEnabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', true);
 
         $mockCache = $this->getMockBuilder(\Illuminate\Cache\Repository::class)
@@ -570,10 +648,10 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetHttpCacheMaxAgeWhenEnabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', true);
         $config->set('learn.cache.ttl', 3600);
 
@@ -582,10 +660,10 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testGetHttpCacheMaxAgeWhenDisabled(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         /** @var Config $config */
-        $config = $this->ci->get(Config::class);
+        $config = $this->getService(Config::class);
         $config->set('learn.cache.enabled', false);
 
         $this->assertSame(0, $pagesManager->getHttpCacheMaxAge());
@@ -593,7 +671,7 @@ class DocumentationRepositoryTest extends TestCase
 
     public function testNavigationSequence(): void
     {
-        $pagesManager = $this->ci->get(DocumentationRepository::class);
+        $pagesManager = $this->getService(DocumentationRepository::class);
 
         // Test complete forward navigation through the tree
         $page = $pagesManager->getPage('first');

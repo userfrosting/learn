@@ -9,8 +9,9 @@ obsolete: true
 >
 > Please see:
 > - [Asset Management Introduction](/assets-vite/introduction) for Vite-based asset management
-> - [Getting Started with Vite](/assets-vite/getting-started) for configuration guide
-> - [Migration Guide](/assets-vite/advanced/migration) if you need to migrate from Webpack Encore to Vite
+> - [Vite Configuration](/assets-vite/vite-configuration) for configuring Vite
+> - [Build Workflow](/assets-vite/build-workflow) for current build commands
+> - [Migration Guide](/upgrading/51-to-60/guide#step-5-migrate-asset-files)
 
 In a minimalistic setup, asset retrieval is fairly straightforward. We might just keep all of our Javascript files in a `js/` directory directly under our public document root directory. Then the URL is simply `http://example.com/js/whatever.js`, the web server matches the _URL path_ `/js/whatever.js` to the _filesystem_ path `/path/to/document/root/public/js/whatever.js` and finally places the contents of that file in the HTTP response. In most web servers, this happens so transparently that a lot of new developers assume that they're somehow giving direct access to the server's file system. In reality the web server is mediating the interaction, and generating an HTTP response using the _contents_ of these files.
 
@@ -193,7 +194,7 @@ This is a list of dependent sprinkles entry files list, plus our own list. Every
 
 ## Compiling assets
 
-To build the assets, run the following [Bakery command](/cli/commands#assets:build):
+To build the assets, run the following [Bakery command](/cli/commands):
 
 ```bash
 $ php bakery assets:build

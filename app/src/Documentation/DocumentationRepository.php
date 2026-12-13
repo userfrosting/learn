@@ -25,6 +25,9 @@ use UserFrosting\UniformResourceLocator\ResourceLocatorInterface;
  */
 class DocumentationRepository
 {
+    /** @var array<string, array{tree: list<PageMetadata>, index: array<string, PageMetadata>, flat: array<string, PageMetadata>, firstSlug: string|null}> */
+    protected array $requestMetadata = [];
+
     public function __construct(
         protected ResourceLocatorInterface $locator,
         protected VersionValidator $versionValidator,
@@ -36,31 +39,25 @@ class DocumentationRepository
     }
 
     /**
+     * Clear request-local metadata before processing a new request.
+     */
+    public function resetRequestMetadata(): void
+    {
+        $this->requestMetadata = [];
+    }
+
+    /**
      * Return the documentation tree for a given version, using cache if enabled.
      *
      * @param string|null $version
      *
-     * @return PageResource[]
+     * @return PageMetadata[]
      */
     public function getTree(?string $version = null): array
     {
-        return $this->remember(
-            'tree',
-            $version ?? 'latest',
-            function () use ($version) {
-                // Get version object (throws exception if invalid)
-                $versionObj = $this->versionValidator->getVersion($version);
+        $versionObj = $this->versionValidator->getVersion($version);
 
-                // Get all files for the version without double-caching
-                $pages = $this->getPages($versionObj, false);
-
-                // Sort the files by relative path
-                usort($pages, fn ($a, $b) => strcmp($a->getBasePath(), $b->getBasePath()));
-
-                // Transform the flat list of pages into a tree structure
-                return $this->getPagesChildren($pages);
-            }
-        );
+        return $this->getMetadataCollection($versionObj)['tree'];
     }
 
     /**
@@ -93,30 +90,6 @@ class DocumentationRepository
     }
 
     /**
-     * Return children pages for a given parent slug.
-     *
-     * @param PageResource[] $pages
-     * @param string         $parentSlug
-     *
-     * @return PageResource[]
-     */
-    protected function getPagesChildren(array $pages, string $parentSlug = ''): array
-    {
-        // Get all pages that have this parent
-        $children = array_filter($pages, fn ($p) => $p->getParentSlug() === $parentSlug);
-
-        // For each child, get its own children
-        foreach ($children as $child) {
-            $child->setChildren($this->getPagesChildren($pages, $child->getSlug()));
-        }
-
-        // Reset keys
-        $children = array_values($children);
-
-        return $children;
-    }
-
-    /**
      * Get a single page by version and slug.
      *
      * @param string      $slug
@@ -128,62 +101,44 @@ class DocumentationRepository
      */
     public function getPage(string $slug, ?string $version = null): PageResource
     {
-        return $this->remember(
-            'page',
-            $slug . ($version ?? 'latest'),
-            function () use ($slug, $version) {
-                // Get version object (throws exception if invalid)
-                $versionObj = $this->versionValidator->getVersion($version);
+        $versionObj = $this->versionValidator->getVersion($version);
+        $metadata = $this->getMetadataCollection($versionObj);
+        $pageSlug = $slug === '' ? $metadata['firstSlug'] : $slug;
 
-                // Get all pages for the version without double-caching
-                $pages = $this->getPages($versionObj, false);
+        if ($pageSlug === null || !isset($metadata['index'][$pageSlug])) {
+            $message = $slug === ''
+                ? "Page not found: (version: {$versionObj->id})"
+                : "Page not found: {$slug} (version: {$versionObj->id})";
+            throw new PageNotFoundException($message);
+        }
 
-                // If page slug is empty, we want the "home" page, aka the first page found
-                if ($slug === '') {
-                    return array_key_first($pages) !== null
-                        ? $pages[array_key_first($pages)]
-                        : throw new PageNotFoundException("Page not found: (version: {$versionObj->id})");
-                }
+        $pageMetadata = $metadata['index'][$pageSlug];
+        $resource = $this->locator->getResource($pageMetadata->getResourceUri());
+        if ($resource === null) {
+            throw new PageNotFoundException("Page not found: {$pageSlug} (version: {$versionObj->id})");
+        }
 
-                // Find the page with the matching slug
-                foreach ($pages as $page) {
-                    if ($page->getSlug() === $slug) {
-                        return $page;
-                    }
-                }
-
-                throw new PageNotFoundException("Page not found: {$slug} (version: {$versionObj->id})");
-            }
+        $data = $this->remember(
+            'rendered-page',
+            $versionObj->id . '.' . $pageSlug,
+            fn () => $this->pageFactory->convertResource($resource)
         );
+
+        $data = $this->validatePageData($data, $pageSlug, $versionObj->id);
+
+        return $this->pageFactory->createFromData($versionObj, $resource, $data);
     }
 
     /**
-     * Get a list of all the files found across all active sprinkles
+     * Get a list of lightweight metadata entries for a version.
      *
-     * @return PageResource[] An array of absolute paths
+     * @return list<PageMetadata> An array of metadata entries
      */
     protected function getPages(Version $version, bool $useCache = true): array
     {
-        $resolver = function () use ($version) {
-            // Get all pages
-            $resources = $this->locator->listResources("pages://{$version->id}/");
+        $resolver = fn () => $this->discoverMetadata($version);
 
-            // Keep only markdown files
-            $resources = array_filter(
-                $resources,
-                fn (ResourceInterface $res) => $res->getExtension() === 'md'
-            );
-
-            // Convert each to our custom "PageResource" objects using the factory
-            return array_map(
-                fn (ResourceInterface $res) => $this->pageFactory->createFromResource($version, $res),
-                $resources
-            );
-        };
-
-        return $useCache
-            ? $this->remember('pages', $version->id, $resolver)
-            : $resolver();
+        return $useCache ? $this->remember('metadata-pages', $version->id, $resolver) : $resolver();
     }
 
     /**
@@ -200,17 +155,19 @@ class DocumentationRepository
             $page->getSlug() . $page->getVersion()->id,
             function () use ($page) {
                 $breadcrumbs = [];
-                $current = $page;
+                $metadata = $this->getMetadataCollection($page->getVersion());
+                $currentSlug = $page->getSlug();
 
-                // Build breadcrumbs from current page up to root
-                while ($current !== null) {
+                while (isset($metadata['index'][$currentSlug])) {
+                    $current = $metadata['index'][$currentSlug];
                     array_unshift($breadcrumbs, [
                         'label' => $current->getTitle(),
                         'url'   => $current->getRoute(),
                     ]);
-
-                    $parentSlug = $current->getParentSlug();
-                    $current = $parentSlug === '' ? null : $this->getPage($parentSlug, $current->getVersion()->id);
+                    $currentSlug = $current->getParentSlug();
+                    if ($currentSlug === '') {
+                        break;
+                    }
                 }
 
                 // Add home link at the start
@@ -239,9 +196,9 @@ class DocumentationRepository
      *
      * @param PageResource $page The current page
      *
-     * @return PageResource|null The next page, or null if at the end
+     * @return PageMetadata|null The next page, or null if at the end
      */
-    public function getNextPageForPage(PageResource $page): ?PageResource
+    public function getNextPageForPage(PageResource|PageMetadata $page): ?PageMetadata
     {
         return $this->getAdjacentPage($page, 1);
     }
@@ -254,9 +211,9 @@ class DocumentationRepository
      *
      * @param PageResource $page The current page
      *
-     * @return PageResource|null The previous page, or null if at the beginning
+     * @return PageMetadata|null The previous page, or null if at the beginning
      */
-    public function getPreviousPageForPage(PageResource $page): ?PageResource
+    public function getPreviousPageForPage(PageResource|PageMetadata $page): ?PageMetadata
     {
         return $this->getAdjacentPage($page, -1);
     }
@@ -264,12 +221,12 @@ class DocumentationRepository
     /**
      * Get an adjacent page in the documentation tree relative to the given page.
      *
-     * @param PageResource $page   The current page
-     * @param int          $offset The offset (+1 for next, -1 for previous)
+     * @param PageResource|PageMetadata $page   The current page
+     * @param int                       $offset The offset (+1 for next, -1 for previous)
      *
-     * @return PageResource|null The adjacent page, or null if not found
+     * @return PageMetadata|null The adjacent page, or null if not found
      */
-    protected function getAdjacentPage(PageResource $page, int $offset): ?PageResource
+    protected function getAdjacentPage(PageResource|PageMetadata $page, int $offset): ?PageMetadata
     {
         $flatPages = $this->getFlattenedTree($page->getVersion()->id);
         $slugs = array_keys($flatPages);
@@ -288,7 +245,7 @@ class DocumentationRepository
      *
      * @param string|null $version
      *
-     * @return array<string, PageResource> Array keyed by page slug
+     * @return array<string, PageMetadata> Array keyed by page slug
      */
     public function getFlattenedTree(?string $version = null): array
     {
@@ -296,23 +253,158 @@ class DocumentationRepository
             'flat-tree',
             $version ?? 'latest',
             function () use ($version) {
-                $tree = $this->getTree($version);
-                $flat = [];
-
-                $flatten = function (array $pages) use (&$flatten, &$flat) {
-                    foreach ($pages as $page) {
-                        $flat[$page->getSlug()] = $page;
-                        if ($page->getChildren()) {
-                            $flatten($page->getChildren());
-                        }
-                    }
-                };
-
-                $flatten($tree);
-
-                return $flat;
+                return $this->getMetadataCollection($this->versionValidator->getVersion($version))['flat'];
             }
         );
+    }
+
+    /**
+     * Return page counts for the requested version(s) when preparing cache warmup.
+     *
+     * @return array<string, int>
+     */
+    public function getCacheWarmupPlan(?string $version = null): array
+    {
+        $versions = $version === null
+            ? array_keys($this->config->get('learn.versions.available', []))
+            : [$version];
+        $plan = [];
+
+        foreach ($versions as $versionId) {
+            $versionObj = $this->versionValidator->getVersion((string) $versionId);
+            $plan[$versionObj->id] = count($this->getMetadataCollection($versionObj)['index']);
+        }
+
+        return $plan;
+    }
+
+    /**
+     * Warm the metadata and rendered-page caches through the request code paths.
+     *
+     * @param callable(): void|null $onPageWarmed
+     */
+    public function warmCacheVersion(string $version, ?callable $onPageWarmed = null): int
+    {
+        if (!$this->isCacheEnabled()) {
+            throw new \LogicException('Documentation cache is disabled; cache warming requires learn.cache.enabled.');
+        }
+
+        $versionObj = $this->versionValidator->getVersion($version);
+        $metadata = $this->getMetadataCollection($versionObj);
+
+        foreach (array_keys($metadata['index']) as $slug) {
+            $this->getPage($slug, $versionObj->id);
+            if ($onPageWarmed !== null) {
+                $onPageWarmed();
+            }
+        }
+
+        return count($metadata['index']);
+    }
+
+    /**
+     * Build or retrieve metadata and indexes for a documentation version.
+     *
+     * @return array{
+     *     tree: list<PageMetadata>,
+     *     index: array<string, PageMetadata>,
+     *     flat: array<string, PageMetadata>,
+     *     firstSlug: string|null
+     * }
+     */
+    protected function getMetadataCollection(Version $version): array
+    {
+        return $this->requestMetadata[$version->id] ??= $this->remember(
+            'metadata-tree',
+            $version->id,
+            fn () => $this->buildMetadataCollection($this->getPages($version, false))
+        );
+    }
+
+    /**
+     * Discover Markdown resources and create their lightweight metadata.
+     *
+     * @return list<PageMetadata>
+     */
+    protected function discoverMetadata(Version $version): array
+    {
+        $resources = $this->locator->listResources("pages://{$version->id}/");
+        $resources = array_filter(
+            $resources,
+            fn (ResourceInterface $resource) => $resource->getExtension() === 'md'
+        );
+
+        $pages = array_map(
+            fn (ResourceInterface $resource) => $this->pageFactory->createMetadataFromResource($version, $resource),
+            $resources
+        );
+        usort($pages, fn (PageMetadata $a, PageMetadata $b) => strcmp($a->getBasePath(), $b->getBasePath()));
+
+        return $pages;
+    }
+
+    /**
+     * Validate the cache-safe Markdown payload before hydrating a full page.
+     *
+     * @return array{content: string, frontMatter: array<string, mixed>}
+     */
+    protected function validatePageData(mixed $data, string $slug, string $version): array
+    {
+        if (!is_array($data)
+            || !array_key_exists('content', $data)
+            || !array_key_exists('frontMatter', $data)
+            || !is_string($data['content'])
+            || !is_array($data['frontMatter'])) {
+            throw new \UnexpectedValueException("Invalid cached Markdown payload for page '{$slug}' ({$version}).");
+        }
+
+        return [
+            'content'     => $data['content'],
+            'frontMatter' => $data['frontMatter'],
+        ];
+    }
+
+    /**
+     * Index metadata once and attach children in the sorted path order.
+     *
+     * @param list<PageMetadata> $pages
+     *
+     * @return array{
+     *     tree: list<PageMetadata>,
+     *     index: array<string, PageMetadata>,
+     *     flat: array<string, PageMetadata>,
+     *     firstSlug: string|null
+     * }
+     */
+    protected function buildMetadataCollection(array $pages): array
+    {
+        $index = [];
+        $childrenByParent = [];
+        foreach ($pages as $page) {
+            $index[$page->getSlug()] = $page;
+            $childrenByParent[$page->getParentSlug()][] = $page;
+        }
+
+        foreach ($pages as $page) {
+            $page->setChildren($childrenByParent[$page->getSlug()] ?? []);
+        }
+
+        $tree = $childrenByParent[''] ?? [];
+        $flat = [];
+        $flatten = function (array $nodes) use (&$flatten, &$flat): void {
+            foreach ($nodes as $node) {
+                $flat[$node->getSlug()] = $node;
+                $flatten($node->getChildren());
+            }
+        };
+        $flatten($tree);
+
+        return [
+            'tree'      => $tree,
+            'index'     => $index,
+            'flat'      => $flat,
+            'firstSlug' => array_key_first($index),
+        ];
     }
 
     /**

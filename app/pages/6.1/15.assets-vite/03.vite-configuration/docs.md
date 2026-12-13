@@ -10,7 +10,7 @@ The `vite.config.ts` file in your project root configures how Vite processes you
 Here's the typical UserFrosting configuration with detailed explanations:
 
 ```ts
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import ViteYaml from '@modyfi/vite-plugin-yaml'

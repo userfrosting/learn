@@ -5,7 +5,7 @@ description: Getting UserFrosting up and running in your development environment
 
 Before you can start building with UserFrosting, you need the right tools installed. Think of these as your development toolkit—without them, you can't run UserFrosting or build your application. Some developers already have everything set up; others are starting fresh.
 
-This guide walks you through installing each required component: **PHP 8.1+**, **Composer** (PHP's package manager), **Node.js** and **npm** (for frontend assets), and a **command-line interface**. We intentionally skip web servers and databases here—UserFrosting can use PHP's built-in server and SQLite initially, so you can get started quickly and add those later if needed.
+This guide walks you through installing each required component: **PHP 8.3+**, **Composer** (PHP's package manager), **Node.js 20+** and **npm 9+** (for frontend assets), and a **command-line interface**. We intentionally skip web servers and databases here—UserFrosting can use PHP's built-in server and SQLite initially, so you can get started quickly and add those later if needed.
 
 By the end of this page, you'll have a complete development environment ready to run UserFrosting.
 
@@ -14,7 +14,7 @@ By the end of this page, you'll have a complete development environment ready to
 If your local development environment doesn't already have the [required stack and tools](/installation/requirements), we'll now set them up. We'll go through the following:
 
 - [Command Line Interface](#cli)
-- [PHP 8.1 or higher](#php)
+- [PHP 8.3 or higher](#php)
 - [Composer 2](#composer)
 - [Node.js 20.0 or higher](#node)
 - [Npm 9 or higher](#npm)
@@ -29,29 +29,32 @@ If you followed the previous pages, you probably noticed two pieces of software 
 
 ### CLI
 
-The [command line interface](/installation/requirements/essential-tools-for-php#the-command-line-cli) will be required to perform most tasks in this guide. It's usage depends on your OS :
+The [command line interface](/installation/requirements/essential-tools-for-php#the-command-line-cli) is required to perform most tasks in this guide. Its usage depends on your operating system:
 
-#### MacOS
-If you're using MacOS, the **Terminal** is already installed on your computer. You'll find the app in `/System/Applications/Utilities/Terminal`.
+#### macOS
+
+If you're using macOS, the **Terminal** app is already installed on your computer. You'll find it in `/System/Applications/Utilities/Terminal`.
 
 #### Linux
-Every Linux distro uses the command line. On Ubuntu for example, you can find a launcher for the terminal by clicking on the Activities item at the top left of the screen, then typing the first few letters of "terminal", "command", "prompt" or "shell".
+
+Every Linux distribution includes a command line. On Ubuntu, for example, open the Activities menu and search for "terminal" or "shell".
 
 #### Windows
-The easiest way to setup a local dev environnement on Windows is through *Windows Subsystem for Linux* (WSL2). This is basically running Linux inside Windows. Best of both worlds! This also means most installation instructions for Windows you'll find on the internet won't work, as we're not technically *on* Windows, **we're on Ubuntu**. We'll instead use the Ubuntu installation instructions!
 
-See this guide for more detail on this process : [Set up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment). The gist of it is :
+The easiest way to set up a local development environment on Windows is through *Windows Subsystem for Linux* (WSL2). This runs Linux inside Windows, so use the Ubuntu terminal for the commands in this guide.
+
+See Microsoft's guide to [setting up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment). In short:
 
 1. Open *Windows Terminal*, which can be found in the [Microsoft Store](https://apps.microsoft.com/detail/9N0DX20HK701?hl=en-us&gl=US).
-2. Open the terminal and install WSL2 distro : `wsl --install`.
-3. During installation, enter a unix user with a password. Remember this password, you'll need it later!
-4. Restart Windows Terminal and open a new ***Ubuntu*** terminal. Each subsequent CLI usage on Windows will be from this Ubuntu terminal.
+2. Install a WSL2 distribution with `wsl --install`.
+3. During installation, create a Unix user and password.
+4. Restart Windows Terminal and open an **Ubuntu** terminal.
 
-When using Windows and WSL2, keep in mind your project files will be stored inside the Linux file system. For example, your project files will be in the Linux file system root directory (`\\wsl$\<DistroName>\home\<UserName>\Project`), not the Windows file system root directory (`C:\Users\<UserName>\Project or /mnt/c/Users/<UserName>/Project$`). See [Microsoft guide on file storage](https://learn.microsoft.com/en-us/windows/wsl/setup/environment#file-storage) for more information.
+When using WSL2, keep your project files in the Linux filesystem rather than under `/mnt/c`. See Microsoft's guide to [file storage in WSL](https://learn.microsoft.com/en-us/windows/wsl/setup/environment#file-storage).
 
 ### PHP
 
-Installing PHP 8.5 locally will make it easier to develop locally, as it will allow you to run Composer locally, too.
+PHP 8.5 is recommended for local development and lets you run Composer directly on your computer.
 
 #### MacOS
 The easiest way to install PHP on MacOS is through Homebrew:
@@ -95,7 +98,7 @@ Zend Engine v4.5.0, Copyright (c) Zend Technologies
     with Zend OPcache v8.5.0, Copyright (c), by Zend Technologies
 ```
 
-This is the version of PHP which will be used by Composer. Make sure it meets the minimum required version for UserFrosting!
+This is the version of PHP which will be used by Composer. Make sure it is PHP 8.3 or higher.
 
 > [!NOTE]
 > If it's a lower version than the version that you **know** your webserver uses, then chances are that your terminal is incorrectly resolving the `php` command. This happens because there is an older version of PHP (often preinstalled with your operating system) in one of the paths specified in your path variable (`$PATH` in *nix systems, `PATH` environment variable in Windows).
@@ -129,7 +132,7 @@ Composer version 2.5.4 2023-02-15 13:10:06
 
 ### Node
 
-It's now time to install [Node.js](https://nodejs.org/en/). Any version above **20.0** will work with UserFrosting, however we recommend using the latest LTS version of Node.js (v24 LTS as of 2026).
+It's now time to install [Node.js](https://nodejs.org/en/). Node.js **20.0 or higher** is required. We recommend using the latest LTS version of Node.js (v26 LTS as of 2026).
 
 #### MacOS
 
@@ -150,7 +153,7 @@ v24.14.0
 
 ### npm
 
-When you installed Node, it should have automatically installed npm as well. However, we still recommend updating npm (if unable to update, any version later than **9.0** should work):
+When you installed Node, it should have automatically installed npm as well. We recommend updating npm; version **9.0 or higher** is supported:
 
 ```bash
 npm install npm@latest -g

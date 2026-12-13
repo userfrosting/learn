@@ -34,7 +34,7 @@ class BakeryListenersTest extends TestCase
         $listener($event);
 
         $this->assertSame(
-            ['debug', 'assets:build', 'clear-cache', 'search:index'],
+            ['debug', 'assets:build', 'clean:cache', 'docs:cache', 'search:index'],
             $event->getCommands()
         );
     }
