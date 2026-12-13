@@ -45,6 +45,22 @@ Update `composer.json` requirements to match the [6.1 Skeleton manifest](https:/
 + "phpstan/phpstan-strict-rules": "^2.0",
 ```
 
+Add the following Composer advisory policy from the 6.1 Skeleton under the top-level `config` key. If your `composer.json` already has a `config` key, merge its `policy` entry into it instead of adding a duplicate. These three advisory ignores are temporary while UserFrosting remains on Illuminate 10. They'll be removed once Illuminate can be upgraded in the next release.
+
+```json
+"config": {
+    "policy": {
+        "advisories": {
+            "ignore-id": {
+                "PKSA-4m8w-st5d-6d84": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                "PKSA-f7y1-63y2-26n7": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded.",
+                "PKSA-csyb-yc4p-mnbs": "Temporarily ignored while UserFrosting remains on Illuminate 10; revisit when Illuminate can be upgraded."
+            }
+        }
+    }
+}
+```
+
 Then resolve the updated Composer dependencies:
 
 ```bash
