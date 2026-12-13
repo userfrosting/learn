@@ -103,7 +103,7 @@ class SearchServiceTest extends TestCase
         $index = $searchIndex->getIndex('6.0');
         $results = $searchService->performSearch('pag*', $index);
 
-        $this->assertGreaterThanOrEqual(0, count($results));
+        $this->assertGreaterThan(0, count($results));
     }
 
     public function testSearchResultSnippet(): void
