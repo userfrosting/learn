@@ -49,7 +49,7 @@ return [
         ],
         'versions' => [
             'available' => [
-                '6.1' => '6.1 (Beta)',
+                '6.1' => '6.1',
                 '6.0' => '6.0',
                 '5.1' => '5.1',
                 '5.0' => '5.0',
@@ -61,7 +61,7 @@ return [
                 '4.1' => '4.1',
                 '4.0' => '4.0',
             ],
-            'latest' => '6.0',
+            'latest' => '6.1',
         ],
         'search' => [
             'min_length'        => 3,   // Minimum length of search query
