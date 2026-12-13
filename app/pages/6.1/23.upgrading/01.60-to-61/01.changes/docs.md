@@ -30,11 +30,11 @@ Groups and roles are now soft-deletable, meaning they can be marked as deleted w
 
 ### Security, configuration, and commands
 
-- **CSRF:** Tokens are now signed double-submit cookies rather than session-backed tokens. This improves security and mitigates certain race conditions in which a CSRF token could be wrongly denied. A new environment variable, `CSRF_SECRET`, is required for this feature. The `php bakery setup:csrf-secret` command initializes it and is included in `bake`, so the secret can be generated automatically. See [CSRF protection](/02.background/05.security/02.csrf-protection).
+- **CSRF:** Tokens are now signed double-submit cookies rather than session-backed tokens. This improves security and mitigates certain race conditions in which a CSRF token could be wrongly denied. A new environment variable, `CSRF_SECRET`, is required for this feature. The `php bakery setup:csrf-secret` command initializes it and is included in `bake`, so the secret can be generated automatically. See [CSRF protection](/background/security/csrf-protection).
 - **CAPTCHA:** Registration CAPTCHA now uses the cache service instead of the session. This avoids a race condition in which the CAPTCHA could fail due to session inconsistencies. The CAPTCHA is also **disabled by default**. If your application requires it, explicitly enable `site.registration.captcha` in its configuration. Note that this change doesn't necessarily weaken security, as other mechanisms still protect against automated registrations. However, CAPTCHA can be an accessibility barrier for some users, so consider this when enabling it.
 - **Locale dictionaries:** YAML and JSON files are supported. PHP-array dictionaries continue to load as a deprecated compatibility option, so conversion can be planned separately from the upgrade.
 - **Database setup:** `setup:db` now selects a named connection. Update scripts using `--db-driver` to use `--db-connection`.
-- **Cleanup commands:** `clean:database` prunes expired records from prunable models (e.g., throttle models and expired verification tokens). The `clear-cache` command has been renamed to `clean:cache`; `clear-cache` remains as a deprecated alias. Update scripts and deployment tasks to use the current commands. See the [Bakery command reference](/14.cli/01.commands).
+- **Cleanup commands:** `clean:database` prunes expired records from prunable models (e.g., throttle models and expired verification tokens). The `clear-cache` command has been renamed to `clean:cache`; `clear-cache` remains as a deprecated alias. Update scripts and deployment tasks to use the current commands. See the [Bakery command reference](/cli/commands).
 
 The release also improves registration throttling with IP- and email-based limits, supports excluding a record when checking unique identifiers, adds typed accessors to the application test case, and fixes case-only group or role name changes on case-sensitive databases. Many environment variables have been added or changed to support these features and new Docker features, such as `CACHE_DRIVER` and `MEMCACHED_HOST`, as well as the new CSRF and CAPTCHA mechanisms.
 
@@ -48,7 +48,7 @@ A new project-root environment file (`.env`) can be used to customize Docker con
 
 The development environment supports host UID/GID mapping, ensuring correct file permissions for mounted volumes. Compose profiles can be used to selectively start services as needed, including new optional services introduced in this release: `mariadb`, `postgres`, `redis`, and `memcached`. PHPUnit tests can now be run within the Docker environment against a real database, separate from the development database, using the appropriate service profile.
 
-Check out the [Docker upgrade instructions](/23.upgrading/01.60-to-61/03.docker) for detailed guidance on updating your Docker setup. If you're new to Docker, these instructions will help you get started with the new configuration. Docker is now the recommended method for running UserFrosting in both development and production environments.
+Check out the [Docker upgrade instructions](/upgrading/60-to-61/docker) for detailed guidance on updating your Docker setup. If you're new to Docker, these instructions will help you get started with the new configuration. Docker is now the recommended method for running UserFrosting in both development and production environments.
 
 ## Requirements and dependencies
 
@@ -75,4 +75,4 @@ The group and role migrations add `deleted_at`. Another migration anonymizes use
 > [!IMPORTANT]
 > Back up your application, database, and uploaded files. Test the upgrade in a development environment first. In particular, review the irreversible anonymization of existing soft-deleted records before running the migrations.
 
-Continue with the [upgrade guide](/23.upgrading/01.60-to-61/02.guide) for the recommended sequence.
+Continue with the [upgrade guide](/upgrading/60-to-61/guide) for the recommended sequence.

@@ -10,7 +10,7 @@ The best place to look for community sprinkles is on [GitHub](https://github.com
 
 ## Loading a community sprinkle
 ### Sprinkle recipe
-Once you've found a sprinkle you'd like to use in your own project, the first step is to `require` it in [your `composer.json`](/sprinkles/customize#composer-json), along with the core UserFrosting sprinkles.
+Once you've found a sprinkle you'd like to use in your own project, the first step is to `require` it in [your `composer.json`](/sprinkles/customize#composerjson), along with the core UserFrosting sprinkles.
 ```json
     "require": {
         [...]

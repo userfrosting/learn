@@ -200,7 +200,7 @@ docker compose up -d --build app
 
 ### Docker structure
 
-The root [`compose.yaml`](../compose.yaml) defines the core services and includes the individual service files in the `docker/` directory:
+The root `compose.yaml` defines the core services and includes the individual service files in the `docker/` directory:
 
 | Service                                    | Purpose                                      | Default           |
 | ------------------------------------------ | -------------------------------------------- | ----------------- |

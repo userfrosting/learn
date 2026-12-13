@@ -9,7 +9,7 @@ The translator offers powerful features for handling complex translation scenari
 
 The translator automatically handles pluralization of strings. For a given language, there is a grammatical rule on how to change words depending on the number qualifying the word. Different languages can have different rules. For example, when dealing with an absence of cars, in English you say "**no carS**" (note the **s**), while in French you say **Aucune voiture** (note the **absence** of the "s" at the end of "voiture").
 
-The rules associated with a particular language that are used by UserFrosting are based on [Mozilla plural rules](https://developer.mozilla.org/en-US/docs/Mozilla/Localization/Localization_and_Plurals). For example, the **English** locale uses rule #1, while the **French** locale uses rule #2. The plural rule a locale will apply is defined in [its configuration file](/i18n/custom-locale#plural-rule).
+The rules associated with a particular language that are used by UserFrosting are based on [Mozilla plural rules](https://developer.mozilla.org/en-US/docs/Mozilla/Localization/Localization_and_Plurals). For example, the **English** locale uses rule #1, while the **French** locale uses rule #2. The plural rule a locale will apply is defined in [its configuration file](/i18n/custom-locale#pluralrule).
 
 In the dictionary, message keys that support a plural form will have an array as localized messages instead of a single string. This array uses the **rules form** as the key. The right plural form to use is determined by the placeholder value passed as the second parameter of the `translate` function:
 
@@ -124,7 +124,7 @@ echo $this->translator->translate("ONLINE_USERS", ["guest" => $online_guest, "fr
 ```
 
 > [!NOTE]
-> Nested translations can be used when faced with long sentences using multiple sub-strings or plural forms, but those should be avoided when possible. Shorter or multiple sentences should be preferred instead. Special [handles](#the-placeholder) can also be useful in those cases.
+> Nested translations can be used when faced with long sentences using multiple sub-strings or plural forms, but those should be avoided when possible. Shorter or multiple sentences should be preferred instead. Special [handles](#the--placeholder) can also be useful in those cases.
 
 ### `@PLURAL` special handle
 

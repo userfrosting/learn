@@ -9,8 +9,8 @@ UserFrosting 6.1 is a minor release with new activity recording, account-managem
 
 This upgrade guide is organized into three steps:
 
-- Review [what changed in 6.1](/23.upgrading/01.60-to-61/01.changes), including the database migration effects.
-- Follow the general [upgrade procedure](/23.upgrading/01.60-to-61/02.guide).
-- If you use Docker, apply the separate [Docker configuration changes](/23.upgrading/01.60-to-61/03.docker).
+- Review [what changed in 6.1](/upgrading/60-to-61/changes), including the database migration effects.
+- Follow the general [upgrade procedure](/upgrading/60-to-61/guide).
+- If you use Docker, apply the separate [Docker configuration changes](/upgrading/60-to-61/docker).
 
 Before starting, update to the latest 6.0 release, back up your application and database, and test the upgrade in a non-production environment. Do not deploy the migration until you have reviewed the anonymization behavior described in the changes page.

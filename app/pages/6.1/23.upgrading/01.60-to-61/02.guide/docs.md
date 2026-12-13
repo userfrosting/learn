@@ -3,7 +3,7 @@ title: Upgrade Guide
 description: Update guide for UserFrosting 6.1
 ---
 
-This guide covers a typical application upgrade from 6.0 to 6.1. First review [what changed](/23.upgrading/01.60-to-61/01.changes), especially the database migration effects. If the application runs in Docker, also follow the [Docker-specific steps](/23.upgrading/01.60-to-61/03.docker).
+This guide covers a typical application upgrade from 6.0 to 6.1. First review [what changed](/upgrading/60-to-61/changes), especially the database migration effects. If the application runs in Docker, also follow the [Docker-specific steps](/upgrading/60-to-61/docker).
 
 ## 1. Prepare and back up
 

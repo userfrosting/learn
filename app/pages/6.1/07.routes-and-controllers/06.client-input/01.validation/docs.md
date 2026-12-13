@@ -229,7 +229,7 @@ comment:
 
 A validator consists of a **validator name**, and a set of validator **attributes**. Each validator must have at least one attribute.
 
-In addition to the rule-specific attributes described below, each validator may contain a **validation message** assigned to a `message` attribute. The validation message will be recorded during the call to `ServerSideValidator::validate` in the event that the field fails the validation rule. This can be a simple text message, or you may [reference a translatable string key](/i18n#the-placeholder) using the `&` prefix.
+In addition to the rule-specific attributes described below, each validator may contain a **validation message** assigned to a `message` attribute. The validation message will be recorded during the call to `ServerSideValidator::validate` in the event that the field fails the validation rule. This can be a simple text message, or you may [reference a translatable string key](/i18n/advanced-features#the--placeholder) using the `&` prefix.
 
 **Example:**
 ```yaml
@@ -247,7 +247,7 @@ Note there are two validators for `talons`. The `required` validator fails if th
 
 The `message` key for each validator is simply the message that will be displayed if the validator parameters are not met. E.g. if a value of over 120 characters is provided, the user will see an alert message `Talons must be less than 120 characters.`
 
-To integrate a translatable string key simply add your key using the `&` prefix. For example, your [translation file](/i18n#the-translation-files) might look like:
+To integrate a translatable string key simply add your key using the `&` prefix. For example, your [translation file](/i18n/introduction#the-dictionary) might look like:
 
 **locale/en_US/talons.php**
 ```php

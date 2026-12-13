@@ -43,14 +43,14 @@ This is an optional table, and is only used if you are using the database [sessi
 
 This table stores a history of requests to [throttled endpoints](/routes-and-controllers/client-input/throttle).
 
-| Column         | Type          | Description                                                                                  |
-| -------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| `id`           | `string`      | The unique identifier for the record.                                                        |
-| `type`         | `string(255)` | The throttled [event type](/routes-and-controllers/client-input/throttle#DefiningThrottles). |
-| `ip`           | `string(255)` | The IP address of the requester.                                                             |
-| `request_data` | `text`        | Additional request data to compare when using the `data` throttling method.                  |
-| `created_at`   | `timestamp`   | The time when this record was created.                                                       |
-| `updated_at`   | `timestamp`   | The time when this record was last updated.                                                  |
+| Column         | Type          | Description                                                                                   |
+|----------------|---------------|-----------------------------------------------------------------------------------------------|
+| `id`           | `string`      | The unique identifier for the record.                                                         |
+| `type`         | `string(255)` | The throttled [event type](/routes-and-controllers/client-input/throttle#defining-throttles). |
+| `ip`           | `string(255)` | The IP address of the requester.                                                              |
+| `request_data` | `text`        | Additional request data to compare when using the `data` throttling method.                   |
+| `created_at`   | `timestamp`   | The time when this record was created.                                                        |
+| `updated_at`   | `timestamp`   | The time when this record was last updated.                                                   |
 
 ## Account tables
 
@@ -79,7 +79,7 @@ This table contains records for each user.
 
 ### `roles`
 
-This table contains [user roles](/users/access-control#Overview).
+This table contains [user roles](/users/access-control#roles).
 
 | Column        | Type          | Description                                                                                                                             |
 | ------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,14 +92,14 @@ This table contains [user roles](/users/access-control#Overview).
 
 ### `permissions`
 
-This table contains [user permissions](/users/access-control#Definingpermissions).
+This table contains [user permissions](/users/access-control#permissions).
 
 | Column        | Type          | Description                                                                                                                |
 | ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `id`          | `string`      | The unique identifier for the record.                                                                                      |
 | `slug`        | `string(255)` | The referencing identifier for the permission. Does **not** need to be unique. Only `[a-zA-Z0-9_]` characters are allowed. |
 | `name`        | `string(255)` | Name of the permission. Any characters can be used.                                                                        |
-| `conditions`  | `text`        | The [conditions](/users/access-control#Accessconditions) on which this permission should be evaluated.                     |
+| `conditions`  | `text`        | The [conditions](/users/access-control#access-conditions) on which this permission should be evaluated.                     |
 | `description` | `text`        | A brief description of the permission and its purpose.                                                                     |
 | `created_at`  | `timestamp`   | The time when this record was created.                                                                                     |
 | `updated_at`  | `timestamp`   | The time when this record was last updated.                                                                                |

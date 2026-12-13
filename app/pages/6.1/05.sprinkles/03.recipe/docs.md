@@ -14,7 +14,7 @@ Every sprinkle **must have** a recipe—it's how UserFrosting knows your sprinkl
 
 ## The `SprinkleRecipe` Interface
 
-The Sprinkle Recipe is a simple PHP class that provides standard methods which will be called by services to retrieve information about your sprinkle structure and the class it's registering. Every sprinkle recipe **MUST** implement the `UserFrosting\Sprinkle\SprinkleRecipe` interface. If you started from the [Skeleton](/structure/introduction#the-app-skeleton-your-project-s-template), you already have a basic recipe.
+The Sprinkle Recipe is a simple PHP class that provides standard methods which will be called by services to retrieve information about your sprinkle structure and the class it's registering. Every sprinkle recipe **MUST** implement the `UserFrosting\Sprinkle\SprinkleRecipe` interface. If you started from the [Skeleton](/structure/introduction#the-app-skeleton-your-projects-template), you already have a basic recipe.
 
 This interface requires you to implement the following method in your recipe:
 - [`getName`](#name): Returns the name of the sprinkle.
