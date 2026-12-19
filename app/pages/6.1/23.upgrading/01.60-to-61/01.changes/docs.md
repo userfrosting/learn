@@ -9,6 +9,9 @@ The 6.1 release improves activity recording, account management, security, and D
 
 See the [6.1 changelog](https://github.com/userfrosting/monorepo/blob/6.1/CHANGELOG.md) for the complete release notes. The points below focus on changes to check in an existing application.
 
+> [!WARNING]
+> As of UserFrosting 6.1, **Webpack Encore** support is **deprecated** and will be removed in UserFrosting 6.2. Upgrade to Vite as soon as possible.
+
 ### Activity recording improvements
 
 The new activity recorder provides richer, typed activity records and contextual histories for users, groups, roles, and permissions. All actions taken by a user are now recorded with proper context and metadata. This ensures better traceability and auditing of user actions, as all relevant information is captured and stored consistently.
