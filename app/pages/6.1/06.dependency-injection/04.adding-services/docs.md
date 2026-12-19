@@ -20,7 +20,7 @@ app
 
 ### Create your service
 
-First, we'll create the service class. This class **must** implement the `UserFrosting\ServicesProvider\ServicesProviderInterface` interface. It must contain the `register` method, which returns an array of [service definitions](/dependency-injection/the-di-container#service-providers-definitions).
+First, we'll create the service class. This class **must** implement the `UserFrosting\ServicesProvider\ServicesProviderInterface` interface. It must contain the `register` method, which returns an array of [service definitions](/dependency-injection/the-di-container#service-providers--definitions).
 
 **app/src/ServicesProvider/MapBuilderService.php**
 
@@ -75,7 +75,7 @@ MapBuilder::class => function (Config $config) {
 
 ### Register your service
 
-The next step is to tell UserFrosting to load your service in your [Sprinkle Recipe](/sprinkles/recipe#getservices). To do so, you only need to list all the service providers you want to automatically register inside the `getServices()` method of your sprinkle class:
+The next step is to tell UserFrosting to load your service in your [Sprinkle Recipe](/sprinkles/recipe#services). To do so, you only need to list all the service providers you want to automatically register inside the `getServices()` method of your sprinkle class:
 
 **app/src/MyApp.php**
 

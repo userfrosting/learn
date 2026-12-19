@@ -8,7 +8,7 @@ We now have a complete, but very basic page to display a table of data dynamical
 
 - [Use a Sprunje to paginate the results](/database/data-sprunjing)
 - [use ufForm to set up an interface for creating, editing and deleting entries](/ui-theming/forms)
-- [Create automated tests for your code](/advanced/automated-tests)
+- [Create automated tests for your code](/testing)
 - [Create a custom Bakery command](/cli/custom-commands)
 
 ## Source code

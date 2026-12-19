@@ -1,39 +1,71 @@
 ---
 title: Quick Start Guide
-description: Get UserFrosting up and running quickly. This guide walks you through installing and launching UserFrosting on your local machine.
+description: Get UserFrosting running locally with Docker or a native development environment.
 ---
 
-UserFrosting is a free, open-source jumping-off point for building user-centered web applications with PHP and Javascript. It comes with a sleek, modern interface, basic user account features, and an administrative user management system - all fully functioning out of the box.
+UserFrosting is a free, open-source starting point for building user-centered web applications with PHP and Vue.js. It comes with a modern interface, user accounts, and an administration system, ready to use.
+
+This quick start guide is aimed at experienced developers who already have a development environment set up. If that's not your case, head over to the [First Chapter](/background) to start your journey. Otherwise, choose the [Docker installation](#docker-installation) or the [native installation](#native-installation) method, depending on your setup.
 
 > [!IMPORTANT]
 > This is the documentation for **UserFrosting 6**. If you are looking for documentation for _UserFrosting 5_, [click here](https://learn.userfrosting.com/5.1/).
 
-This quick start guide is aimed at experienced PHP developers who already have a development environment set up. If that's not your case, head over to the [First Chapter](/background) to start your journey.
+## Docker Installation
 
-## Requirements
+Install [Docker Desktop or Docker Compose v2.20 or later](https://docs.docker.com/compose/install/).
 
-> [!TIP]
-> Using Docker? [Check out the Docker Documentation](/installation/environment/docker) to install UserFrosting through its native Docker integration.
-
-UserFrosting has a few system requirements. You need to make sure your local UserFrosting development environment meets the following requirements:
-
-- PHP **8.1 or higher** (*8.5* recommended)
-- [Composer 2](https://getcomposer.org/)
-- [Node.js](https://nodejs.org/en/) **20.0** or higher (*24 LTS* recommended)
-- [npm](https://www.npmjs.com) **9.0** or higher
-
-## Installing UserFrosting
-
-Use Composer to create a new project with the latest version of UserFrosting into a `UserFrosting` folder. This will clone the skeleton repository and run the installation process.
+Use Composer in a temporary container to create a new `UserFrosting` project:
 
 ```bash
-composer create-project userfrosting/userfrosting UserFrosting "^6.0"
+docker run --rm -it -v "$(pwd):/app" composer create-project userfrosting/userfrosting UserFrosting "^6.1" --no-scripts --no-install --ignore-platform-reqs
+```
+
+Change to the project directory and copy the Docker and application environment files:
+
+```bash
+cd UserFrosting
+cp docker/.env.example .env
+cp app/.env.docker app/.env
+```
+
+Set the host user and group IDs in the project-root `.env` so files created by the containers remain accessible on your computer:
+
+```bash
+echo "DOCKER_UID=$(id -u)"
+echo "DOCKER_GID=$(id -g)"
+```
+
+Copy the two displayed lines into `.env`, then build and start the containers:
+
+```bash
+docker compose up -d --build
+docker compose exec app composer update
+docker compose exec app php bakery bake
+```
+
+Bakery will apply database migrations and prompt you to create the administrator account. When setup finishes, open [http://localhost:8080](http://localhost:8080) to visit your site.
+
+![Basic front page of a UserFrosting installation](/images/front-page.png)
+
+## Native installation
+
+If you already have the required software installed on your system, follow these steps to set up UserFrosting natively:
+
+- PHP **8.3 or higher** (*8.5* recommended)
+- [Composer 2](https://getcomposer.org/)
+- [Node.js](https://nodejs.org/en/) **20.0** or higher (*26 LTS* recommended)
+- [npm](https://www.npmjs.com) **9.0** or higher
+
+Use Composer to create a new project in a `UserFrosting` folder:
+
+```bash
+composer create-project userfrosting/userfrosting UserFrosting "^6.1"
 ```
 
 > [!TIP]
 > During installation, you can choose **SQLite** as the database provider if you don't have a database server available.
 
-If any dependencies are not met, an error will occur. Simply try again after fixing the error, or manually run `composer install` and `php bakery bake` from the installation directory. For more information about the `bake` command, see the [Bakery CLI](/cli) chapter.
+Composer installs the dependencies and starts the setup process. If installation fails because a requirement is missing, fix the reported issue, then run `composer install` and `php bakery bake` from the project directory. For more information about `bake`, see the [Bakery CLI](/cli) chapter.
 
 At this point, you can run the application locally using the PHP and Vite development servers. First, change to the project directory:
 
@@ -41,26 +73,22 @@ At this point, you can run the application locally using the PHP and Vite develo
 cd UserFrosting
 ```
 
-Now, in two separate terminals, run each server simultaneously:
+Start the PHP and Vite development servers in separate terminals:
 
-*First Terminal:*
+**Terminal 1 - PHP:**
+
 ```bash
 php bakery serve
 ```
 
-*Second Terminal:*
+**Terminal 2 - Vite:**
+
 ```bash
 npm run vite:dev
 ```
 
-You can now access UserFrosting at: [http://localhost:8080](http://localhost:8080)
-
-## Visit Your Website
-
-At this point, you should be able to access your application. You should see the default front page:
-
-![Basic front page of a UserFrosting installation](/images/front-page.png)
+Open [http://localhost:8080](http://localhost:8080) to visit your UserFrosting site.
 
 ## What's Next
 
-For more detailed information about installing UserFrosting, or if you need help with the basic setup requirements, check out the [Installation Chapter](/installation). Otherwise, head over to the [Sprinkles Chapter](/sprinkles) to learn about UserFrosting's modular architecture.
+See the detailed [Docker installation guide](/installation/environment/docker) or [native installation guide](/installation/environment/native) for more configuration options, or head over to the [Sprinkles chapter](/sprinkles) to learn about UserFrosting's modular architecture.

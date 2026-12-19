@@ -43,14 +43,14 @@ This is an optional table, and is only used if you are using the database [sessi
 
 This table stores a history of requests to [throttled endpoints](/routes-and-controllers/client-input/throttle).
 
-| Column         | Type          | Description                                                                                  |
-| -------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| `id`           | `string`      | The unique identifier for the record.                                                        |
-| `type`         | `string(255)` | The throttled [event type](/routes-and-controllers/client-input/throttle#DefiningThrottles). |
-| `ip`           | `string(255)` | The IP address of the requester.                                                             |
-| `request_data` | `text`        | Additional request data to compare when using the `data` throttling method.                  |
-| `created_at`   | `timestamp`   | The time when this record was created.                                                       |
-| `updated_at`   | `timestamp`   | The time when this record was last updated.                                                  |
+| Column         | Type          | Description                                                                                   |
+|----------------|---------------|-----------------------------------------------------------------------------------------------|
+| `id`           | `string`      | The unique identifier for the record.                                                         |
+| `type`         | `string(255)` | The throttled [event type](/routes-and-controllers/client-input/throttle#defining-throttles). |
+| `ip`           | `string(255)` | The IP address of the requester.                                                              |
+| `request_data` | `text`        | Additional request data to compare when using the `data` throttling method.                   |
+| `created_at`   | `timestamp`   | The time when this record was created.                                                        |
+| `updated_at`   | `timestamp`   | The time when this record was last updated.                                                   |
 
 ## Account tables
 
@@ -79,7 +79,7 @@ This table contains records for each user.
 
 ### `roles`
 
-This table contains [user roles](/users/access-control#Overview).
+This table contains [user roles](/users/access-control#roles).
 
 | Column        | Type          | Description                                                                                                                             |
 | ------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,30 +92,36 @@ This table contains [user roles](/users/access-control#Overview).
 
 ### `permissions`
 
-This table contains [user permissions](/users/access-control#Definingpermissions).
+This table contains [user permissions](/users/access-control#permissions).
 
 | Column        | Type          | Description                                                                                                                |
 | ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `id`          | `string`      | The unique identifier for the record.                                                                                      |
 | `slug`        | `string(255)` | The referencing identifier for the permission. Does **not** need to be unique. Only `[a-zA-Z0-9_]` characters are allowed. |
 | `name`        | `string(255)` | Name of the permission. Any characters can be used.                                                                        |
-| `conditions`  | `text`        | The [conditions](/users/access-control#Accessconditions) on which this permission should be evaluated.                     |
+| `conditions`  | `text`        | The [conditions](/users/access-control#access-conditions) on which this permission should be evaluated.                     |
 | `description` | `text`        | A brief description of the permission and its purpose.                                                                     |
 | `created_at`  | `timestamp`   | The time when this record was created.                                                                                     |
 | `updated_at`  | `timestamp`   | The time when this record was last updated.                                                                                |
 
 ### `activities`
 
-This table serves as the default storage method for [user activity logs](/users/activity-logging).
+This table stores activity records created by the [activity recorder](/users/activities).
 
-| Column        | Type           | Description                                                                                       |
-| ------------- | -------------- | ------------------------------------------------------------------------------------------------- |
-| `id`          | `string`       | The unique identifier for the record.                                                             |
-| `user_id`     | unsigned `int` | The `user_id` of the user who completed this activity.                                            |
-| `ip_address`  | `string(45)`   | The IP address of the user when they completed this activity.                                     |
-| `type`        | `string(255)`  | An identifier used to track the [type](/users/activity-logging#Defaultactivitytypes) of activity. |
-| `occurred_at` | `timestamp`    | The time when the activity was completed.                                                         |
-| `description` | `text`         | A description of the activity.                                                                    |
+| Column         | Type                      | Description                                                                       |
+|----------------|---------------------------|-----------------------------------------------------------------------------------|
+| `id`           | `string`                  | The unique identifier for the record.                                             |
+| `user_id`      | unsigned `int` (nullable) | The actor's user ID, or `null` for system activities.                             |
+| `ip_address`   | `string(45)`              | The IP address of the user when they completed this activity.                     |
+| `type`         | `string(255)`             | The activity type value. See [Recording Activities](/users/activities/recording). |
+| `context_type` | `string` (nullable)       | The related context model's morph type.                                           |
+| `context_id`   | unsigned `int` (nullable) | The related context model's ID.                                                   |
+| `subject_type` | `string` (nullable)       | The model's morph type for the object the activity acted on.                      |
+| `subject_id`   | unsigned `int` (nullable) | The ID of the object the activity acted on.                                       |
+| `metadata`     | `json` (nullable)         | Translation placeholders used to compose the activity description.                |
+| `properties`   | `json` (nullable)         | Changed subject values, stored as old/new pairs when requested.                   |
+| `occurred_at`  | `timestamp`               | The time when the activity was completed.                                         |
+| `description`  | `text`                    | Deprecated legacy description; new records use translated activity types.         |
 
 ### `groups`
 

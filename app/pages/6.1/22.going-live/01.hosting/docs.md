@@ -1,6 +1,6 @@
 ---
 title: Hosting Your Site
-description: UserFrosting can easily be deployed to any server with PHP 8.1 or higher, a compatible database, and a webserver application (nginx, Apache, or IIS).
+description: UserFrosting can be deployed to a server with PHP 8.3 or higher, a compatible database, and a web server (nginx, Apache, or IIS).
 ---
 
 Nowadays, there is little reason not to use a VPS (virtual private server) for hosting your application. Prices have fallen considerably, to the point where they are as affordable as shared hosting.

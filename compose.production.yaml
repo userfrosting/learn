@@ -1,0 +1,15 @@
+# Production-only Docker Compose configuration.
+include:
+  - ./docker/compose.production.app.yaml
+  - ./docker/compose.production.nginx.yaml
+  - ./docker/compose.production.memcached.yaml
+  - ./docker/compose.production.redis.yaml
+volumes:
+  app-cache:
+  app-logs:
+  app-sessions:
+  app-storage:
+networks:
+  web:
+  backend:
+    driver: bridge

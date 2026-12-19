@@ -41,6 +41,8 @@ class TwigGlobals implements MiddlewareInterface
         ServerRequestInterface $request,
         RequestHandlerInterface $handler
     ): ResponseInterface {
+        $this->pagesDirectory->resetRequestMetadata();
+
         // Get route object to extract route arguments
         $routeContext = RouteContext::fromRequest($request);
         $route = $routeContext->getRoute();

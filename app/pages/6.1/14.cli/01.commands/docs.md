@@ -5,7 +5,7 @@ description: An overview of the commands available in Bakery, UserFrosting's pow
 
 Web applications need more than just a web interface. You need to run database migrations, clear caches, seed test data, build assets, and perform maintenance tasks. Doing these through a browser is awkward at best. Command-line tools are perfect for these tasks—fast, automatable, and scriptable.
 
-UserFrosting provides **Bakery**, a powerful CLI (Command-Line Interface) that handles installation, maintenance, and development tasks. Need to set up your database? `php bakery bake`. Need to clear caches? `php bakery clear:cache`. Bakery makes these common tasks simple and consistent.
+UserFrosting provides **Bakery**, a powerful CLI (Command-Line Interface) that handles installation, maintenance, and development tasks. Need to set up your database? `php bakery bake`. Need to clear caches? `php bakery clean:cache`. Bakery makes these common tasks simple and consistent.
 
 This page documents all built-in Bakery commands, their options, and when to use them.
 
@@ -36,7 +36,7 @@ $ php bakery help
 
 ### assets:build
 
-The `assets:build` command is the general assets building command. It installs frontend dependencies and triggers a production build. The exact commands run depend on your configured bundler. For Vite (the default), it runs `assets:install` and `assets:vite` depending on the environment:
+The `assets:build` command coordinates frontend dependency installation and asset compilation. The exact commands depend on your configured bundler. For Vite (the default), it runs `assets:install` and `assets:vite`; the build mode follows the environment unless you pass `--production`:
 
 ```bash
 $ php bakery assets:build [options]
@@ -102,7 +102,7 @@ See the [Asset Management](/assets-vite) chapter for more information about Vite
 
 ### bake
 
-Bake is the general installation command. It combines `setup:db`, `setup:mail`, `debug`, `migrate`, `assets:build` and `clear-cache` into a single command:
+Bake is the general installation command. It combines `setup:db`, `setup:mail`, `setup:csrf-secret`, `setup:uri`, `debug`, `migrate`, `assets:build` and `clean` into a single command:
 
 ```bash
 $ php bakery bake
@@ -118,16 +118,32 @@ $ php bakery bake
 > It is possible and easy to add your own command to the `bake` command. See [Extending Aggregator Commands](/cli/extending-commands) for more information.
 
 
-### clear-cache
+### clean
 
-The `clear-cache` command takes care of deleting all cached data. See [Chapter 18](/advanced/caching) for more information.
+The `clean` command runs both `clean:cache` and `clean:database`.
 
 ```bash
-$ php bakery clear-cache
+$ php bakery clean
+```
+
+### clean:cache
+
+The `clean:cache` command clears the application cache, Twig cache, and cached router data. See [Chapter 18](/advanced/caching) for more information.
+
+```bash
+$ php bakery clean:cache
 ```
 
 > [!NOTE]
-> When using the `file` cache store, you might need to run this command as administrator or using `sudo` to avoid file permission issues.
+> `clear-cache` remains available as a deprecated alias. Use `clean:cache` in new scripts.
+
+### clean:database
+
+The `clean:database` command prunes expired records from prunable database models. This includes sessions and throttles, plus expired verification records when the Account sprinkle is enabled.
+
+```bash
+$ php bakery clean:database
+```
 
 
 ### create:admin-user
@@ -486,19 +502,27 @@ $ php bakery setup:db [options]
 Options can be used to define each variable individually in a non-interactive way. (See the table below for the list of available options.) For example:
 
 ```bash
-php bakery setup:db --db_driver=mysql --db_name=userfrosting --db_port=3306 --db_host=localhost --db_user=userfrosting --db_password=secret
+php bakery setup:db --db_connection=mysql --db_name=userfrosting --db_port=3306 --db_host=localhost --db_user=userfrosting --db_password=secret
 ```
 
 
-| Option                      | Description                                             |
-| --------------------------- | ------------------------------------------------------- |
-| --force                     | Force setup if db is already configured                 |
-| --db_driver[=DB_DRIVER]     | The database driver ["mysql","pgsql","sqlsrv","sqlite"] |
-| --db_name[=DB_NAME]         | The database name                                       |
-| --db_host[=DB_HOST]         | The database hostname                                   |
-| --db_port[=DB_PORT]         | The database port                                       |
-| --db_user[=DB_USER]         | The database user                                       |
-| --db_password[=DB_PASSWORD] | The database password                                   |
+| Option                          | Description                                                              |
+|---------------------------------|--------------------------------------------------------------------------|
+| --force                         | Force setup if the database is already configured                        |
+| --db_connection[=DB_CONNECTION] | The named connection: `mysql`, `mariadb`, `pgsql`, `sqlsrv`, or `sqlite` |
+| --db_name[=DB_NAME]             | The database name or SQLite file path                                    |
+| --db_host[=DB_HOST]             | The database hostname                                                    |
+| --db_port[=DB_PORT]             | The database port                                                        |
+| --db_user[=DB_USER]             | The database user                                                        |
+| --db_password[=DB_PASSWORD]     | The database password                                                    |
+
+### setup:csrf-secret
+
+The `setup:csrf-secret` command initializes `CSRF_SECRET` in `app/.env`. With no argument, it generates a random secret. An existing secret is preserved unless you pass `--force`.
+
+```bash
+$ php bakery setup:csrf-secret
+```
 
 
 ### setup:mail

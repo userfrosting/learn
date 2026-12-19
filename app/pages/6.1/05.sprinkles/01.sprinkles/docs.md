@@ -9,7 +9,7 @@ In earlier versions of UserFrosting, you had no choice—customizing meant editi
 
 ## What is a "Sprinkle"?
 
-A sprinkle is a functionally cohesive unit of code and content that fits neatly into its own package. A sprinkle could implement a core component, a third-party plugin, a theme, or even an entire website! As a reminder, any project created from the [App Skeleton](/structure/introduction#the-app-skeleton-your-project-s-template) is still a sprinkle!
+A sprinkle is a functionally cohesive unit of code and content that fits neatly into its own package. A sprinkle could implement a core component, a third-party plugin, a theme, or even an entire website! As a reminder, any project created from the [App Skeleton](/structure/introduction#the-app-skeleton-your-projects-template) is still a sprinkle!
 
 Each sprinkle can contain any or all of the following entities:
 

@@ -193,7 +193,7 @@ config.global.mocks = {
 }
 ```
 
-Reference this file in your [vite.config.ts](vite.config.ts):
+Reference this file in your `vite.config.ts`:
 
 ```ts
 export default defineConfig({

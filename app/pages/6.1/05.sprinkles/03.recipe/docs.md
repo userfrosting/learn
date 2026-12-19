@@ -14,7 +14,7 @@ Every sprinkle **must have** a recipe—it's how UserFrosting knows your sprinkl
 
 ## The `SprinkleRecipe` Interface
 
-The Sprinkle Recipe is a simple PHP class that provides standard methods which will be called by services to retrieve information about your sprinkle structure and the class it's registering. Every sprinkle recipe **MUST** implement the `UserFrosting\Sprinkle\SprinkleRecipe` interface. If you started from the [Skeleton](/structure/introduction#the-app-skeleton-your-project-s-template), you already have a basic recipe.
+The Sprinkle Recipe is a simple PHP class that provides standard methods which will be called by services to retrieve information about your sprinkle structure and the class it's registering. Every sprinkle recipe **MUST** implement the `UserFrosting\Sprinkle\SprinkleRecipe` interface. If you started from the [Skeleton](/structure/introduction#the-app-skeleton-your-projects-template), you already have a basic recipe.
 
 This interface requires you to implement the following method in your recipe:
 - [`getName`](#name): Returns the name of the sprinkle.
@@ -354,7 +354,7 @@ In this case, two files need to be edited : `composer.json` and the Sprinkle Rec
 
 1. In **/composer.json**, remove the sprinkle from the Composer requirements :
     ```json
-    "userfrosting/sprinkle-admin": "^6.0",
+    "userfrosting/sprinkle-admin": "^6.1",
     ```
 
 2. Since changes were made to *composer.json*, composer need to be updated (`composer update`).

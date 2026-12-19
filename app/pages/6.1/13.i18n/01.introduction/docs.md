@@ -45,7 +45,9 @@ See [Creating a custom locale](/i18n/custom-locale) for more information.
 
 The **Dictionary** is tied to a specific _locale_. The dictionary's purpose is to return a data matrix composed of keys shared between all locales, called **messages keys**, and the associated translated phrases, called **localized messages**.
 
-The system uses a `KEY` and `VALUE` system, which is stored in standard PHP arrays:
+Dictionaries can be stored in PHP, YAML, or JSON files. A PHP dictionary returns an array. 
+
+**locale/en_US/messages.php**
 
 ```php
 return [
@@ -53,7 +55,24 @@ return [
 ];
 ```
 
-This information is stored in **languages files**. These are normal PHP files typically located in `app/locale/{locale}/messages.php` within the sprinkle package and grouped into folders named after the locale code, as pictured below. Each locale can have as many files as needed (eg. `messages.php`, `foo.php`, `bar.php`, etc.) for easier maintenance. Those files will be merged together at runtime to create a **compiled dictionary** of all the keys available for the translator to use.
+**locale/en_US/messages.yaml**
+
+```yaml
+MESSAGE_KEY: "Localized message"
+```
+
+**locale/en_US/messages.json**
+
+```json
+{
+    "MESSAGE_KEY": "Localized message"
+}
+```
+
+> [!IMPORTANT]
+> PHP files are deprecated as of UserFrosting 6.1 and it is recommended to use YAML or JSON for dictionary files.
+
+Dictionary files are located under `app/locale/{locale}/` in a sprinkle package, in folders named after the locale code. The system maps message keys to localized values. Each locale can have as many dictionary files as needed (for example, `messages.yaml`, `validation.json`, or `example.php`). They are merged at runtime into a **compiled dictionary** for the translator to use.
 
 **locale/es_ES/example.php**
 
@@ -79,7 +98,7 @@ Some locales have a parent locale, and each locale's language files will be load
 > [!TIP]
 > Bakery provides locale management commands: `locale:info` lists all available locales, `locale:dictionary` displays the compiled dictionary for a locale, and `locale:compare` compares two locales to find missing keys and untranslated values. See the [Built-in Commands](/cli/commands) page for complete documentation.
 
-Just like [routes](/routes-and-controllers/front-controller), the names of the files don't matter as they won't overwrite each other. This means two sprinkles can have a `locale/en_US/messages.php` file and **both** will be loaded and **merged** togeter. This means that each subsequently loaded Sprinkle can override translations from previous Sprinkles, or define new ones entirely.
+The names of the files across sprinkles don't matter as they won't overwrite each other. This means two sprinkles can have a `locale/en_US/messages.php` file and **both** will be loaded and **merged** together. This means that each subsequently loaded Sprinkle can override translations from previous Sprinkles, or define new ones entirely.
 
 For example, if you want your sprinkle to overwrite a value defined in the [Core sprinkle](/structure/sprinkles#core-sprinkle), you can redefine the same key in your sprinkle :
 
@@ -104,7 +123,7 @@ return [
 When processed using the English locale, `ACCOUNT_SPECIFY_USERNAME` will be linked to the phrase `Enter your name!`.
 
 > [!NOTE]
-> After updating your language files, you need to clear the dictionary cache using the `php bakery clear-cache` command from the CLI for the changes to be visible.
+> After updating your language files, clear the dictionary cache with `php bakery clean:cache` CLI command.
 
 ### The Translator
 

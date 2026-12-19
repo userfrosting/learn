@@ -8,9 +8,10 @@ obsolete: true
 > **This documentation is obsolete.** UserFrosting 6 uses **Vite** as the default asset bundler, not Webpack Encore.
 >
 > Please see:
-> - [Sprinkle Assets](/assets-vite/advanced/sprinkle-assets) for multi-sprinkle asset architecture
-> - [Advanced Usage](/assets-vite/advanced) for code splitting and optimization
-> - [Migration Guide](/assets-vite/advanced/migration) to migrate from Webpack Encore
+> - [Using Assets in Templates](/assets-vite/using-assets) for Vite entry points
+> - [Vite Configuration](/assets-vite/vite-configuration) for configuring entry points
+> - [Build Workflow](/assets-vite/build-workflow) for current build commands
+> - [Migration Guide](/upgrading/51-to-60/guide#step-5-migrate-asset-files)
 
 Most CSS and Javascript resources should be integrated into your pages through **entrypoints**. Entrypoints defines groups of assets for which UserFrosting can automatically render `<link>` or `<script>` tags in your pages.
 

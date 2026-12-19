@@ -1,6 +1,7 @@
 ---
 title: Validation
 description: Client- and server-side validation are unified into one convenient interface using UserFrosting's Fortress package and a common set of rules defined in a JSON schema file.
+obsolete: true
 ---
 
 The number one security rule in web development is: **never trust client input!**
@@ -122,10 +123,6 @@ return $this->view->render($response, 'pages/contact.html.twig', [
 
 If your page includes the `pages/partials/page.js.twig` partial template, then the validation rules will become available via the Javascript variable `page.validators.contact`.
 
-> [!TIP]
-> For an example of how this all fits together, see the `UserFrosting\Theme\AdminLTE\Controller\RegisterPageAction` controller, and the template `pages/register.html.twig` from the AdminLTE sprinkle. At the bottom of the template you will see the include for `pages/partials/page.js.twig`.
-> If you visit the page `/account/register` and use "View Source", you can see how the validation rules have been injected into the page. See [exporting variables](/javascript-vue/exporting-variables#page-specific-variables) for more details on exporting server-side variables to Javascript variables on a page.
-
 ### Server-side Validation
 
 To process data on the server, use the `RequestDataTransformer` and `ServerSideValidator` classes.
@@ -229,7 +226,7 @@ comment:
 
 A validator consists of a **validator name**, and a set of validator **attributes**. Each validator must have at least one attribute.
 
-In addition to the rule-specific attributes described below, each validator may contain a **validation message** assigned to a `message` attribute. The validation message will be recorded during the call to `ServerSideValidator::validate` in the event that the field fails the validation rule. This can be a simple text message, or you may [reference a translatable string key](/i18n#the-placeholder) using the `&` prefix.
+In addition to the rule-specific attributes described below, each validator may contain a **validation message** assigned to a `message` attribute. The validation message will be recorded during the call to `ServerSideValidator::validate` in the event that the field fails the validation rule. This can be a simple text message, or you may [reference a translatable string key](/i18n/advanced-features#the--placeholder) using the `&` prefix.
 
 **Example:**
 ```yaml
@@ -247,7 +244,7 @@ Note there are two validators for `talons`. The `required` validator fails if th
 
 The `message` key for each validator is simply the message that will be displayed if the validator parameters are not met. E.g. if a value of over 120 characters is provided, the user will see an alert message `Talons must be less than 120 characters.`
 
-To integrate a translatable string key simply add your key using the `&` prefix. For example, your [translation file](/i18n#the-translation-files) might look like:
+To integrate a translatable string key simply add your key using the `&` prefix. For example, your [translation file](/i18n/introduction#the-dictionary) might look like:
 
 **locale/en_US/talons.php**
 ```php

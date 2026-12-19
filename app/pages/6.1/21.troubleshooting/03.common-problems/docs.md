@@ -7,7 +7,7 @@ description: Commonly encountered issues when setting up, developing, or deployi
 
 ### I get a Node/npm error when running `php bakery bake`.
 
-If installation of npm dependencies fails, see [npm](/basics/requirements/essential-tools-for-php#npm) to ensure npm is correctly installed and updated. You may need to [change npm permissions](https://docs.npmjs.com/getting-started/fixing-npm-permissions).
+If installation of npm dependencies fails, see the [Node.js and npm requirements](/installation/requirements/essential-tools-for-php) to ensure npm is correctly installed and updated. You may need to [change npm permissions](https://docs.npmjs.com/getting-started/fixing-npm-permissions).
 
 ### Assets are missing or I get a Twig rendering error
 

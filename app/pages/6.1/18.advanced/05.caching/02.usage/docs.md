@@ -44,10 +44,10 @@ $userCache->get('key'); // Return 'Bar'
 
 ## Clearing the cache
 
-While the `forget` and `flush` methods will work to flush the entire application cache, you can also use the `clear-cache` command from the [Bakery CLI](/cli/commands#clearcache):
+While the `forget` and `flush` methods will work to flush the entire application cache, you can also use `clean:cache` from the [Bakery CLI](/cli/commands):
 
 ```bash
-$ php bakery clear-cache
+$ php bakery clean:cache
 ```
 
 ## Cache drivers
